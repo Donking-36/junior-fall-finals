@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>编译原理复习讲义 · 武汉大学</title><style>
+ :root{--nav:#f8f9fd;--bg:#f4f6fb;--surface:#fff;--ink:#18243a;--muted:#52627b;--line:#dce3ef;--light:#edf0fa;--blue:#344cc0;--blue-deep:#233478;--purple:#6563dc;--soft:#ebefff;--teal:#12605a;--teal-bg:#ecf9f6;--warm:#775314;--warm-bg:#fff7e4;--radius:16px;--mono:Consolas,"Cascadia Code","Microsoft YaHei UI",monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;font-size:16px;line-height:1.82}
+a{color:var(--blue);text-underline-offset:3px}
+button,input{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.5}
+:focus-visible{outline:3px solid #676bea;outline-offset:3px}
+[hidden]{display:none!important}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1460px;margin:0 auto;min-height:100vh}
+aside{background:var(--nav);border-right:1px solid var(--line);position:sticky;top:0;height:100dvh;overflow:auto;padding:25px 17px 24px;align-self:start}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px;margin:0 0 18px;text-decoration:none;color:var(--ink);font-weight:800}
+.brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#24378b;color:white;font:700 17px var(--mono)}
+.brand span:last-child{font-size:16px}
+.progress-label{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;margin:0 8px 4px}
+progress{display:block;width:calc(100% - 16px);height:7px;margin:0 8px 17px;appearance:none;border:0;border-radius:99px;background:#e3e7f5;color:var(--blue)}
+progress::-webkit-progress-bar{background:#e3e7f5;border-radius:99px}
+progress::-webkit-progress-value{background:#5265d4;border-radius:99px}
+progress::-moz-progress-bar{background:#5265d4;border-radius:99px}
+#toc{display:grid;gap:3px}
+#toc a{display:flex;align-items:baseline;gap:9px;color:#35445f;font-size:14px;text-decoration:none;padding:7px 9px;border-radius:8px;font-weight:600;line-height:1.45}
+#toc a:hover,#toc a[aria-current="location"]{background:#e7ecff;color:#24389b}
+.toc-num{font:700 12px var(--mono);color:#59698a;min-width:20px}
+.chapter-done{margin-left:auto;color:var(--teal);font-size:13px}
+main{min-width:0;width:100%;max-width:1230px;margin:0 auto;padding:28px clamp(18px,4vw,62px) 62px}
+.hero{background:linear-gradient(119deg,#18265a 0%,#263a92 58%,#3644a9 100%);color:white;border-radius:22px;padding:clamp(24px,5vw,64px);position:relative;overflow:hidden}
+.hero-top{font-size:14px;color:#dde5ff;font-weight:600;margin:0 0 12px}
+h1{font-size:clamp(34px,5.1vw,64px);margin:0 0 14px;line-height:1.13;letter-spacing:-.045em;font-weight:800}
+.hero p{color:#e0e7ff;margin:0 0 24px;font-size:clamp(15px,1.65vw,19px);max-width:710px}
+.pipeline{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 24px;list-style:none;padding:0;font-size:13px;color:#e7edff}
+.pipeline li{border:1px solid #ffffff45;background:#ffffff13;border-radius:7px;padding:4px 9px}
+.hero-actions,.controls,.lab-actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.hero-actions a{font-weight:750;padding:7px 15px;text-decoration:none;border-radius:8px;color:#223582;background:#fff;font-size:14px}
+.hero-actions a+ a{background:#ffffff18;color:#fff;border:1px solid #ffffff55}
+.toolbar{position:relative;margin:18px 0 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}
+.searchbox{position:relative;min-width:0}
+.searchbox input,.lab input{width:100%;padding:9px 12px;border:1px solid #bfcbe4;border-radius:9px;background:#fff;color:var(--ink);font-size:15px}
+.search-results{position:absolute;top:calc(100% + 6px);z-index:4;max-height:410px;overflow:auto;width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:0 12px 32px #263a9233;padding:10px}
+.search-results ul{margin:0;padding:0;list-style:none}
+.search-results li a{display:block;padding:8px 10px;border-radius:6px;text-decoration:none}
+.search-results li a:hover,.search-results li a:focus-visible{background:var(--light)}
+.search-results small{display:block;color:var(--muted);line-height:1.45;overflow-wrap:anywhere}
+.search-results p{font-size:14px;color:var(--muted);margin:7px 10px}
+.control,.lab button{border:1px solid #bfcbe4;color:#24389b;background:white;border-radius:8px;padding:8px 12px;font-size:14px;font-weight:700;line-height:1.55}
+.mobile-toc{display:none;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:0 0 18px}
+.mobile-toc a{display:inline-block;margin:4px 14px 4px 0;font-size:14px}
+.chapter{padding:clamp(21px,4vw,46px);margin:0 0 20px;background:var(--surface);border:1px solid #e1e7f2;border-radius:var(--radius);box-shadow:0 3px 12px #12244d06;scroll-margin-top:12px}
+.chapter-head{display:flex;gap:14px;align-items:baseline;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:11px;margin-bottom:16px}
+h2{font-size:clamp(24px,3.25vw,38px);line-height:1.3;margin:0;letter-spacing:-.028em;color:#1a2a57}
+h3,h4{line-height:1.4;scroll-margin-top:16px}
+h3{font-size:clamp(20px,2.4vw,26px);margin:29px 0 10px;padding-left:11px;border-left:4px solid #5863cf;color:#21356e}
+h4{font-size:18px;margin:22px 0 6px;color:#28395d}
+p,ul,ol,pre,blockquote,.table-wrap,details,.example{margin:0 0 14px}
+ol,ul{padding-left:1.5em}
+li{padding-left:.12em;margin-bottom:4px}
+.source{color:var(--muted);font-size:13px}
+.chapter-complete{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap}
+.chapter-complete input{width:16px;height:16px;accent-color:#4357cb}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.6;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:9px 11px;border-bottom:1px solid #e5eaf3;overflow-wrap:anywhere}
+thead{background:#eaf0fc;color:#273967}
+th{font-weight:750}
+tbody tr:nth-child(even){background:#f8faff}
+tbody tr:last-child>*{border-bottom:0}
+code{font-family:var(--mono);font-size:.94em;background:#edf1fb;padding:1px 4px;border-radius:4px;color:#253674;overflow-wrap:anywhere}
+pre{background:#172343;color:#e8eeff;border-radius:10px;padding:13px 16px;overflow:auto;line-height:1.7;tab-size:4}
+pre code{color:inherit;background:transparent;padding:0;overflow-wrap:normal;white-space:pre;font-size:14px}
+blockquote{border-left:4px solid #c4913d;background:var(--warm-bg);color:#624616;border-radius:0 8px 8px 0;padding:10px 13px}
+blockquote p:last-child{margin:0}
+.example{border:1px solid #d8e0f5;border-left:4px solid #6074d8;border-radius:8px;background:#f6f8ff;margin-top:16px;padding:12px 14px}
+.example strong{color:#293d8a}
+details.quiz{margin-top:16px;border:1px solid #cde5df;background:var(--teal-bg);border-radius:10px;color:#184740}
+summary{cursor:pointer;font-weight:750}
+.quiz summary{padding:12px 14px;color:var(--teal)}
+.answer{border-top:1px solid #cde5df;padding:12px 14px 0}
+.lab{padding:16px;border:1px solid #d7e0f5;border-radius:12px;background:#f7f9ff;margin:20px 0}
+.lab h4{margin:0 0 7px}
+.lab p{margin:0 0 10px;font-size:14px}
+.lab label{font-size:14px;font-weight:650}
+.lab .controls{margin:7px 0 10px}
+.lab input{max-width:240px;font-family:var(--mono)}
+.lab button[data-action="start"]{background:#3549ad;color:white;border-color:#3549ad}
+.lab .table-wrap{margin:11px 0 0}
+.lab output{display:block;font-size:14px;color:#243869;min-height:1.5em;margin-top:9px}
+.lab tbody tr:last-child{background:#e2e9ff}
+.tree{max-width:660px;margin:8px 0 17px;padding:13px;border-radius:10px;background:#f5f7ff}
+.tree ul{border-left:2px solid #bfc9eb;margin:3px 0 3px 6px;padding-left:15px}
+.tree li{list-style:none;margin:4px 0}
+.foot{display:flex;justify-content:space-between;gap:16px;align-items:baseline;margin:18px 2px;color:var(--muted);font-size:13px}
+.skip{position:absolute;left:10px;top:-100px;background:#fff;padding:8px;z-index:20}
+.skip:focus{top:10px}
+@media(max-width:1000px){.layout{grid-template-columns:216px minmax(0,1fr)}aside{padding:19px 12px}main{padding:19px 23px 44px}}
+@media(max-width:760px){.layout{display:block}aside{display:none}main{padding:12px 12px 38px}.hero{padding:25px 19px;border-radius:13px}.mobile-toc{display:block}.toolbar{grid-template-columns:minmax(0,1fr) auto;gap:7px;margin:12px 0}.chapter{padding:18px 14px;border-radius:12px}.chapter-head{align-items:flex-start}.example{padding:10px}th,td{padding:7px 8px}table{min-width:390px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{html{scroll-behavior:auto}body{background:white;color:black;font-size:10pt}.layout{display:block}aside,.hero-actions,.toolbar,.mobile-toc,.lab,.chapter-complete,.foot{display:none!important}main{max-width:none;padding:0}.hero{background:none;color:black;border-radius:0;border-bottom:1px solid #aaa;padding:0 0 12pt}.hero p,.hero-top,.pipeline{color:black}.pipeline li{border-color:#aaa}h1{font-size:28pt}.chapter{padding:12pt 0;margin:0;border:0;box-shadow:none}.chapter-head,h3,h4,summary,.example{break-after:avoid}.table-wrap{overflow:visible}table{min-width:0}tr,pre{break-inside:avoid}pre{white-space:pre-wrap;background:#eee;color:black}pre code{white-space:pre-wrap}.source{color:#333}}
+
+.pipeline li{list-style:none}
+
+</style></head><body><a class="skip" href="#guide">跳到讲义正文</a><div class="layout"><aside aria-label="讲义目录"><a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">C</span><span>编译原理复习</span></a><label class="progress-label" for="reading-progress">阅读进度 <span id="progress-count">0 / 12</span></label><progress id="reading-progress" value="0" max="12"></progress><nav id="toc" aria-label="章节"><a href="#guide">本册怎么用</a>
+<a href="#ch1"><span aria-hidden="true" class="toc-num">01</span>引论<span class="chapter-done" aria-label="已学完" hidden>✓</span></a>
+<a href="#ch2"><span aria-hidden="true" class="toc-num">02</span>形式语言概论<span class="chapter-done" aria-label="已学完" hidden>✓</span></a>
+<a href="#ch3"><span aria-hidden="true" class="toc-num">03</span>有穷自动机<span class="chapter-done" aria-label="已学完" hidden>✓</span></a>
+<a href="#ch4"><span aria-hidden="true" class="toc-num">04</span>词法分析<span class="chapter-done" aria-label="已学完" hidden>✓</span></a>
+<a href="#ch5"><span aria-hidden="true" class="toc-num">05</span>自上而下语法分析<span class="chapter-done" aria-label="已学完" hidden>✓</span></a>
+<a href="#ch6"><span aria-hidden="true" class="toc-num">06</span>自下而上语法分析<span class="chapter-done" aria-label="已学完" hidden>✓</span></a>
+<a href="#ch7"><span aria-hidden="true" class="toc-num">07</span>自下而上 LR(k) 分析<span class="chapter-done" aria-label="已学完" hidden>✓</span></a>
+<a href="#ch8"><span aria-hidden="true" class="toc-num">08</span>语法制导翻译<span class="chapter-done" aria-label="已学完" hidden>✓</span></a>
+<a href="#ch9"><span aria-hidden="true" class="toc-num">09</span>运行阶段存储组织与分配<span class="chapter-done" aria-label="已学完" hidden>✓</span></a>
+<a href="#ch10"><span aria-hidden="true" class="toc-num">10</span>符号表<span class="chapter-done" aria-label="已学完" hidden>✓</span></a>
+<a href="#ch11"><span aria-hidden="true" class="toc-num">11</span>代码优化<span class="chapter-done" aria-label="已学完" hidden>✓</span></a>
+<a href="#ch12"><span aria-hidden="true" class="toc-num">12</span>目标代码生成<span class="chapter-done" aria-label="已学完" hidden>✓</span></a>
+<a href="#review">期末手算清单</a>
+<a href="#sources">课件索引</a></nav></aside><main><header class="hero" id="top"><div class="hero-top">武汉大学 · 编译原理课程复习</div><h1>编译原理复习讲义</h1><p>从第一次读懂文法，到独立完成分析表、地址回填和代码生成。按课件顺序学习第 1–12 章。</p><ol class="pipeline" aria-label="从源代码到目标指令"><li>源代码</li><li>单词符号</li><li>语法与语义</li><li>中间代码</li><li>优化与目标指令</li></ol><div class="hero-actions"><a href="#ch1">从第 1 章开始</a><a href="#review">期末手算清单</a></div></header><div class="toolbar"><div class="searchbox"><input type="search" id="quick-search" aria-label="搜索讲义" placeholder="搜索讲义，例如 FOLLOW、句柄、回填" aria-controls="search-results" aria-expanded="false" autocomplete="off"><div class="search-results" id="search-results" hidden><p aria-live="polite"></p><ul></ul></div></div><button type="button" id="print" class="control">打印讲义</button></div><details class="mobile-toc"><summary>章节目录</summary><nav aria-label="章节"><a href="#guide">本册怎么用</a>
+<a href="#ch1">1 · 引论</a>
+<a href="#ch2">2 · 形式语言概论</a>
+<a href="#ch3">3 · 有穷自动机</a>
+<a href="#ch4">4 · 词法分析</a>
+<a href="#ch5">5 · 自上而下语法分析</a>
+<a href="#ch6">6 · 自下而上语法分析</a>
+<a href="#ch7">7 · 自下而上 LR(k) 分析</a>
+<a href="#ch8">8 · 语法制导翻译</a>
+<a href="#ch9">9 · 运行阶段存储组织与分配</a>
+<a href="#ch10">10 · 符号表</a>
+<a href="#ch11">11 · 代码优化</a>
+<a href="#ch12">12 · 目标代码生成</a>
+<a href="#review">期末手算清单</a>
+<a href="#sources">课件索引</a></nav></details>
+<section class="chapter" id="guide" aria-labelledby="guide-title"><header class="chapter-head"><h2 id="guide-title">本册怎么用</h2></header>
+<blockquote><p>对应武汉大学计算机学院编译原理课程组课件，第 1–12 章。页码以各 PDF 的物理页为准。第 6 章优先分析是课件标出的自学内容，仍有完整的构表和分析讲解。复习顺序与练习由讲义安排，实际考试范围以任课教师说明为准。</p></blockquote>
+<p>从一行 <code>x := a + b * 2</code> 开始，你会看到编译器怎样把字符切成单词、拼成树、检查含义、生成可优化的指令，最后得到机器可执行的代码。每章先讲「它在做什么」，再讲定义、操作步骤和手算题。遇到不懂的符号，可以先看下面这张表。</p>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table><thead><tr><th scope="col">符号</th><th scope="col">读法</th><th scope="col">例子</th></tr></thead><tbody><tr><td>ε 与 ∅</td><td>空串与空集</td><td>{ε} 是含有一个元素的集合，∅ 一个元素也没有</td></tr><tr><td>→、⇒、⇒*、⇒⁺</td><td>产生式、推一步、推零至多步、推至少一步</td><td>A→a 是规则，xAy⇒xay 是应用规则</td></tr><tr><td>#</td><td>输入结束符，也常用于栈底</td><td>LL/LR 题有时用 $，照题面写</td></tr><tr><td>i、id、num</td><td>标识符或数字的单词类别</td><td>i+i 中两个 i 可来自不同变量名</td></tr><tr><td>α、β、γ</td><td>可含终结符和非终结符的串</td><td>A→αBβ 里的 β 可以为空</td></tr><tr><td>·、[A→α·β, a]</td><td>LR 项目里的圆点与向前看符号</td><td>α 已被识别，β 尚待识别；a 限制该项目完成后的归约</td></tr><tr><td>_、待填</td><td>四元式的空字段、暂未知的跳转目标</td><td>(j, _, _, 待填)</td></tr></tbody></table></div>
+<ul><li><strong>第一次系统学</strong>　按第 1→8 章走，做过每章例题再合上答案重做。第 9→12 章可连读，因为它们共同解释代码怎样落到内存和机器上。</li><li><strong>课前或考前查题</strong>　用目录直接跳到算法。把手算过程写成表，符号、编号和输入位置都保留。</li><li><strong>时间紧</strong>　先完成「期末手算清单」里的主线，再补每章自测。</li></ul></section>
+<section class="chapter" id="ch1" aria-labelledby="ch1-title"><header class="chapter-head"><h2 id="ch1-title">第 1 章 · 引论</h2><label class="chapter-complete"><input type="checkbox" value="ch1" aria-label="标记第 1 章为已学完"> 已学完</label></header>
+<p class="source">第1章 引论.pdf · pp. 5–14 程序翻译；16–35 编译阶段；38–54 编译组织与构造</p>
+<h3 id="ch1-topic-1">编译器如何读懂一行程序</h3>
+<p>源程序首先只是字符。扫描器把它分为 <code>id(x)  :=  id(a)  +  id(b)  *  num(2)</code>，语法分析器按文法组织成 <code>assign(x, add(a, mul(b, 2)))</code>，语义分析器查 a、b、x 的声明和类型，再决定是否需要类型转换。中间代码可以写成 <code>t1=b*2; t2=a+t1; x=t2</code>，最后映射为目标指令。</p>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table><thead><tr><th scope="col">阶段</th><th scope="col">读入 → 产出</th><th scope="col">这一阶段会问什么</th></tr></thead><tbody><tr><td>词法分析</td><td>字符流 → 单词符号流</td><td><code>:=</code> 是否一个合法词；变量名从哪到哪</td></tr><tr><td>语法分析</td><td>单词流 → 语法树 / AST</td><td>乘法应该接在哪个子树；括号是否配对</td></tr><tr><td>语义分析</td><td>语法结构及上下文 → 附类型或绑定的结构</td><td>变量是否已声明；数组能否与整数相加</td></tr><tr><td>中间代码生成</td><td>已检查的结构 → 中间表示 IR</td><td>怎样展开成简单运算与跳转</td></tr><tr><td>代码优化</td><td>原 IR → 等价而通常更高效的 IR</td><td>是否可以在编译期算常量；是否重复计算</td></tr><tr><td>目标代码生成</td><td>IR → 汇编、目标模块或机器代码</td><td>用哪些指令、寄存器和寻址方式</td></tr></tbody></table></div>
+<p>符号表和错误处理贯穿多个阶段。词法识别名字，语义绑定名字到声明并填入类型，地址计算和生成代码也读取符号表。举例来说，在不允许 @ 的语言里 <code>x:=@2</code> 是词法错误，<code>x:=2+</code> 是语法错误，声明为整数的 x 被赋予数组通常是静态语义错误。除零等也可能延到运行时才发现。</p>
+<h3 id="ch1-topic-2">汇编、编译、解释和链接</h3>
+<ul><li><strong>翻译程序</strong>把一种语言写出的程序变成另一种语言程序。汇编程序把汇编语言变成机器目标代码，编译程序通常把高级语言翻译为低级或另一种目标表示。</li><li><strong>解释程序</strong>按源程序或某种中间表示执行相应动作。C 的常见工具链会预处理、编译、汇编、链接；Java 一类实现可以先编译成字节码，再由虚拟机解释或即时编译。链接器处理多个模块的符号引用与重定位，装入器把可执行程序装入运行环境。</li><li><strong>分析与综合</strong>是功能划分。前端主要根据源语言分析并形成 IR，后端主要根据目标机生成代码，中间层常负责目标机无关优化。换源语言通常改前端，换指令集通常换后端及相关优化。</li><li><strong>阶段与趟</strong>是两条不同的划分轴。阶段说的是处理任务，趟说的是一次完整扫描源程序或某种中间表示。一趟可完成数个阶段，一个阶段也可跨多趟。单趟少中间存储，适合能顺序决定多数信息的语言；多趟容易分解任务、补全向前引用并做全局优化。</li></ul>
+<h3 id="ch1-topic-3">T 形图、自编译、自展和移植</h3>
+<p>用 <code>(源语言 → 目标语言，运行宿主)</code> 阅读一个 T 形图。若已用 H 写出 <code>A→B</code> 编译器源码，手上有运行在 M 上且输出 M 代码的 H 编译器，就能在 M 上把它编译成 <code>(A→B，M)</code>。<strong>自编译</strong>指用语言 A 编写一个编译 A 的编译器；<strong>自展</strong>（bootstrap）可先用已有语言实现 A 的小子集 A₀，再逐级用已可编译的子集编写更完整的编译器；<strong>交叉编译</strong>的宿主与目标平台不同，如 x86 上把 C 编译成 ARM 代码。移植题要分别标出源语言、输出目标和编译器自身的执行环境，再检查两张图的衔接。修改后端使之产出新目标代码属于重置目标。LEX、语法分析程序生成器等能从形式规则产生相应组件。</p>
+<details class="quiz" id="quiz-1"><summary>自测 · 保存了目标程序以后，运行它是否要重新做词法分析？单趟编译只有一个阶段吗？</summary><div class="answer"><p>通常直接运行已生成的目标程序，词法已经在编译时完成。单趟可流水完成词法、语法、语义等多个阶段。判断时分别看是否扫描、处理了什么。</p></div></details></section>
+<section class="chapter" id="ch2" aria-labelledby="ch2-title"><header class="chapter-head"><h2 id="ch2-title">第 2 章 · 形式语言概论</h2><label class="chapter-complete"><input type="checkbox" value="ch2" aria-label="标记第 2 章为已学完"> 已学完</label></header>
+<p class="source">第2章 形式语言概论.pdf · pp. 6–31 字母表及文法分类；32–58 推导、树与二义性；59–77 化简；78–82 分析思想</p>
+<h3 id="ch2-topic-4">字母表、串、语言与文法</h3>
+<p>字母表 Σ 是有限符号集。字符、单词或运算符均可作为一个符号，如标识符 <code>id</code> 在语法分析里算一个符号。符号串是有限序列。|ε|=0，εx=xε=x，x⁰=ε，(xy)ᴿ=yᴿxᴿ。集合连接 AB={xy | x∈A,y∈B}；A⁰={ε}，A⁺=A¹∪A²∪…，A*=A⁰∪A⁺。例如 A={0,11}，则 A²={00,011,110,1111}。若 ε∈A，A⁺也含 ε。语言是 Σ* 的任意子集，可以无限大。</p>
+<p>G[S]=(Vₙ,Vₜ,P,S)，四项依次是非终结符集、终结符集、产生式集、开始符号。二者不交，S∈Vₙ，产生式左部至少含一个非终结符。BNF 中常用尖括号标非终结符，用 <code>|</code> 缩写同左部的候选式；EBNF 还可用可选、重复等记号，题目会给约定。</p>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table><thead><tr><th scope="col">类型</th><th scope="col">产生式外形</th><th scope="col">识别模型与课程场景</th></tr></thead><tbody><tr><td>0 型 PSG（短语结构）</td><td>α→β，α含非终结符</td><td>图灵机</td></tr><tr><td>1 型 CSG（上下文有关）</td><td>通常写作不缩短，即 |α|≤|β|；等价的上下文形式 αAβ→αγβ，γ非空</td><td>线性有界自动机</td></tr><tr><td>2 型 CFG（上下文无关）</td><td>左部恰为一个非终结符 A，右部为任意文法符号串</td><td>下推自动机；程序句法</td></tr><tr><td>3 型 RG（正规）</td><td>右线性 A→aB 或 A→a，也可按约定有 A→ε；左线性有 A→Ba 或 A→a，全套统一方向</td><td>有穷自动机；单词符号</td></tr></tbody></table></div>
+<p>生成语言类的包含关系为 3 型 ⊊ 2 型 ⊊ 1 型 ⊊ 0 型，1 型等严格形式为让语言含 ε 时，常允许 S→ε 且 S 不在右部。<strong>判文法类型直接看给出的规则，判语言类型则看能否给它找到对应类型的等价文法。</strong> 如 <code>S→AB, A→a, B→b</code> 的给定规则为 CFG，但语言 {ab} 是正规集。不要随意混用左、右线性产生式，如 <code>S→aA|ε, A→Sb</code> 生成 aⁿbⁿ。</p>
+<h3 id="ch2-topic-5">推导、归约与语法树</h3>
+<p>若 A→α，可把上下文中的一次 A 替成 α，写作 xAy⇒xαy。从 S 可推出的任何串是<strong>句型</strong>；全为终结符的句型才是<strong>句子</strong>。L(G)={w∈Vₜ* | S⇒*w}。等价文法具有相同的语言，可以有不同的树。最左推导每次展开最左非终结符，最右推导每次展开最右非终结符。课件称最右推导为规范推导，逆过程为规范归约（也叫最左归约）。</p>
+<div class="example"><strong>例题 · 对同一棵树写两种推导</strong></div>
+<p>给定 <code>S→AB, A→aA|a, B→b</code>，目标串 aab。</p>
+<pre><code>最左：S ⇒ AB ⇒ aAB ⇒ aaB ⇒ aab
+最右：S ⇒ AB ⇒ Ab  ⇒ aAb ⇒ aab
+规范归约：aab ⇒ aAb ⇒ Ab ⇒ AB ⇒ S</code></pre>
+<p>树根是 S，第一层是 A、B。从左往右读叶子得到 aab。对产生式 A→ε 可画一个 ε 叶，读结果时忽略。每棵树对应唯一的最左推导与唯一的最右推导，两种展开顺序能构成同一棵树。</p>
+<h3 id="ch2-topic-6">由语言反推文法</h3>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table><thead><tr><th scope="col">目标语言</th><th scope="col">可用文法（S 为开始符号）</th><th scope="col">为何正确</th></tr></thead><tbody><tr><td>aⁿbⁿ，n≥0</td><td>S→aSb∣ε</td><td>每递归一层加一对，ε 停止</td></tr><tr><td>0ᵐ1ⁿ，m≥n≥1</td><td>S→0S∣A，A→0A1∣01</td><td>A 保证匹配且至少一对，S 只额外加 0</td></tr><tr><td>平衡括号（含空串）</td><td>S→(S)S∣ε</td><td>第一个 ( 对应的 ) 把串切成括号内与括号后</td></tr><tr><td>{0,1}* 中以 01 结尾的串</td><td>S→0S∣1S∣0A，A→1</td><td>先生成任意前缀，再用 0A 生成固定后缀</td></tr></tbody></table></div>
+<p>证明时写两个方向：分析每条规则保持什么约束，然后从任意符合条件的目标串反向安排规则，确保全部都能生成。区分递归 <code>A⇒⁺xAy</code>、直接左递归 <code>A→Aα</code> 和间接左递归 <code>A⇒⁺Aα</code>（中间经过其他非终结符）。递归提供对无限串族的有限描述。</p>
+<h3 id="ch2-topic-7">二义性、优先级与悬挂 else</h3>
+<p>文法二义性只需要一个反例：找一个句子有两棵不同语法树，或给出两条不同的<strong>最左</strong>推导。文法 <code>E→E+E|E*E|i</code> 的 <code>i+i*i</code> 可解释为 <code>(i+i)*i</code> 或 <code>i+(i*i)</code>。引入 E（加法）、T（乘法）、F（因子）：<code>E→E+T|T, T→T*F|F, F→(E)|i</code>，乘号只在 T 内结合，E/T 的左递归产生左结合。</p>
+<p>经典条件文法 <code>S→if E then S | if E then S else S | a</code> 中，约定 else 结合遇见的最近未配对 if。可把 S 分成配对 M 和未配对 U，写成 <code>S→M|U, M→a|if E then M else M, U→if E then S|if E then M else U</code>。对于任意 CFG，是否二义不存在通用判定算法。有些语言本身固有二义，意味着没有无二义 CFG 能生成它。</p>
+<h3 id="ch2-topic-8">文法实用限制与化简</h3>
+<ol><li><strong>去无用符号</strong>。先从能直接产终结符串的非终结符出发，求所有可生成的非终结符并删掉其他规则。再从 S 扩展可达集合，仅保留可达规则。若 S 无法生成任何终结串，语言为空集。无效自环如 A→A 可直接去掉。</li><li><strong>删空产生式</strong>。先求 nullable 集，再为右部每个可空位置独立枚举「保留或删去」并去重。删纯 ε 规则；若要保留空串，另设不出现在任何右部的新开始符号 S₀→S∣ε。</li><li><strong>删单规则</strong>。对 A 求经若干 A→B 型单规则能达的所有 B，复制 B 的非单规则给 A，然后统一删除单规则。被删除的是非终结符到一个非终结符的规则。<code>A→a</code> 应保留。</li><li><strong>消左递归和提左因子</strong>用于预测分析，见第 5 章。消空可能引入单规则和不可达项，按要求重查。</li></ol>
+<div class="example"><strong>例题 · 同时出现空规则、单规则和无用项</strong></div>
+<p><code>S→AB|C, A→a|ε, B→b, C→A, D→d</code>。D 不可达。A、C、S 可空。添加 S₀→S∣ε；去空后 AB 额外给出 B，保留 S→C 和 C→A。单规则闭包使 S₀ 最终得到 <code>S₀→AB|a|b|ε</code>，A→a，B→b。C 和旧 S 已不可达，删除即可。语言为 {ab,a,b,ε}。</p>
+<details class="quiz" id="quiz-2"><summary>自测 · <code>E→E+E|i</code> 的 i+i+i 为什么能证明二义？</summary><div class="answer"><p>根的 + 可以是第一个加号，也可以是第二个加号，得到 <code>i+(i+i)</code> 与 <code>(i+i)+i</code> 两棵树。两条最左推导分别是 <code>E⇒E+E⇒i+E⇒i+E+E⇒i+i+E⇒i+i+i</code> 与 <code>E⇒E+E⇒E+E+E⇒i+E+E⇒i+i+E⇒i+i+i</code>。</p></div></details></section>
+<section class="chapter" id="ch3" aria-labelledby="ch3-title"><header class="chapter-head"><h2 id="ch3-title">第 3 章 · 有穷自动机</h2><label class="chapter-complete"><input type="checkbox" value="ch3" aria-label="标记第 3 章为已学完"> 已学完</label></header>
+<p class="source">第3章 有穷自动机.pdf · pp. 6–17 DFA/NDFA；18–49 确定化、最小化；50–78 RG、RE 与 FA 的互换</p>
+<h3 id="ch3-topic-9">DFA、NDFA 与 ε 空移</h3>
+<p>DFA=(Q,Σ,δ,q₀,F) 包含有限状态集、输入字母表、转移函数、唯一初态与终态集。δ(q,a) 给一个后继状态，完全 DFA 对每个 (q,a) 都有定义。扩展转移 δ̂(q,ε)=q，δ̂(q,wa)=δ(δ̂(q,w),a)。一个串被接受的条件是<strong>完整读完时处在 F 中</strong>，中途经过终态不足以接受。</p>
+<p>NDFA（也写 NFA）允许每格给一个状态集合，课件允许多个初态。ε-NDFA 还允许凭 ε 边走动且不消耗输入。存在一条从某初态到某终态的路径，删除 ε 边后的标号恰为输入，就接受。若初态的 ε 闭包和 F 相交，它接受 ε。等价自动机的判据是识别语言相同，状态个数、名字、画法均可不同。</p>
+<ul><li><strong>读图</strong>。入箭头指初态，双圈指终态，边标输入，分支可以同时考虑。</li><li><strong>设计 DFA</strong>。每个状态记一个「未来还需要知道的事实」。识别偶数个 1 用 E/O 表示奇偶，读 0 保持，读 1 互换，E 为初态和终态。识别以 ab 结尾可记当前串末尾与 ab 匹配的最长前缀长度。</li><li><strong>互补和交并</strong>。对完全 DFA 交换终态与非终态得补语言。两个 DFA 可做积自动机，状态为有序对，各自沿同一输入转移；交集要求两项均终态，并集要求至少一项终态。差集、等价检验也可用积状态；若能到达恰一项终态的状态，两机不等价。</li></ul>
+<h3 id="ch3-topic-10">造表法：ε-NDFA → DFA</h3>
+<ol><li>ε-closure(I) 包含 I 自身及沿任意多条 ε 边能到达的状态。可用待访问队列求闭包，用「已访问」避免空移环。</li><li>move(I,a) 合并 I 中每个成员沿<strong>恰好一条 a 边</strong>能去的状态。初态 I₀=ε-closure(Q₀)，若 I 已是闭包，后继为 ε-closure(move(I,a))。一般的 I 则先取闭包、再 move、再取闭包。</li><li>每次只加入新发现的状态集合，直到稳定。含任一原终态的集合为新终态。空集若出现，是吸收所有输入的死状态，按题目要求决定是否在简图中省略。</li></ol>
+<div class="example"><strong>例题 · 手算识别「以 ab 结尾」的 ε-NDFA</strong></div>
+<p>初态 0、终态 3，边为 0 —ε→ 1，1 分别沿 a、b 回到自身，也沿 a 去 2；2 —b→ 3。输入 <code>baab</code> 的一条接受路径是 <code>0→ₑ1→ᵦ1→ₐ1→ₐ2→ᵦ3</code>。</p>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table><thead><tr><th scope="col">DFA 状态</th><th scope="col">所含 NDFA 状态</th><th scope="col">读 a</th><th scope="col">读 b</th><th scope="col">终态</th></tr></thead><tbody><tr><td>A（初始）</td><td>{0,1}</td><td>B</td><td>C</td><td></td></tr><tr><td>B</td><td>{1,2}</td><td>B</td><td>D</td><td></td></tr><tr><td>C</td><td>{1}</td><td>B</td><td>C</td><td></td></tr><tr><td>D</td><td>{1,3}</td><td>B</td><td>C</td><td>是</td></tr></tbody></table></div>
+<p>例如 B 遇 b，1 沿 b 到 1，2 沿 b 到 3，得 {1,3}。A 和 C 具有相同的未来行为，可以在最小化时合并。B 和它们读 b 去不同组，必须分开。故最小 DFA 有 3 个状态。</p>
+<p><strong>课件的另一条路线</strong>是先消空移再做子集法。可把 ε 边强连通的状态合并。通用消空公式为 <code>δ′(q,a)=ε-closure(move(ε-closure({q}),a))</code>，且任何闭包碰到 F 的 q 都加入新终态。随后按普通 NFA 的集合转移生成可达状态。显式枚举幂集有 2^|Q| 个潜在状态，按可达造表通常更省。初态集合含原初态即可，初态之后的空移已纳入新转移或新终态判定。</p>
+<h3 id="ch3-topic-11">最小化：按未来行为分组</h3>
+<p>先处理不可达状态，再按终态 F 和非终态 Q−F 初分组。一轮里列出每个状态对所有字母的<strong>后继组签名</strong>，在各原组内部按签名拆分。反复直到稳定，每组取一个代表。组内状态都对任意后缀作同样的接受决定，所以可以合并。</p>
+<div class="example"><strong>例题 · 为什么必须迭代到稳定？</strong></div>
+<p>若四个可达状态沿 a 构成链 q₀→q₁→q₂→q₃→q₃，唯一终态为 q₃。第一轮 q₂ 从前三个中拆出（一步能到终态），第二轮 q₁ 拆出（两步能到终态），q₀ 最后单独。仅按「一步是否到终态」分一次会误合并 q₀ 和 q₁。</p>
+<blockquote><p>不可达状态从初态永远到不了；死状态从它出发永远到不了终态。完全 DFA 的可达死状态要保留成一组。课件画省略死状态的部分转移图时，缺边隐含失败。</p></blockquote>
+<h3 id="ch3-topic-12">正规表达式 RE 与正规文法 RG</h3>
+<p><code>∅、ε、a</code> 分别表示空语言、仅含空串的语言、仅含 a 的语言。运算符优先级为闭包 <code>*</code> 高于连接，高于选择 <code>|</code>（有时写 +）。<code>r⁺=rr*</code>，<code>r?=r|ε</code> 是常用扩展。等价指语言相同，如 <code>(a|b)*</code> 等价于 <code>(a*b*)*</code>。连接一般不可交换；<code>(a|b)*</code> 和 <code>a*|b*</code> 不同，ab 可反驳。</p>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table><thead><tr><th scope="col">自然语言要求</th><th scope="col">RE</th><th scope="col">如何想</th></tr></thead><tbody><tr><td>恰一个 1</td><td>0*10*</td><td>中间固定一个 1，两边只有 0</td></tr><tr><td>偶数个 1</td><td>0*(10*10*)*</td><td>每组贡献两次 1</td></tr><tr><td>不含连续的 1</td><td>(0∣10)*(ε∣1)</td><td>组内的 1 后跟 0，允许末尾再有一个 1</td></tr><tr><td>以 ab 结尾</td><td>(a∣b)*ab</td><td>任意前缀加指定后缀</td></tr><tr><td>至少出现一次 ab</td><td>(a∣b)*ab(a∣b)*</td><td>左右都可有任意串</td></tr></tbody></table></div>
+<h3 id="ch3-topic-13">RG、RE 与 FA 的转换</h3>
+<ol><li><strong>右线性 RG→FA</strong>。每个非终结符一个状态，S 是初态。A→aB 对应 A —a→ B；A→a 对应 A —a→ 新终态 Z；A→ε 则把 A 标为终态（也可连 ε 到 Z）。右部为较长的终结符串时可经新状态拆成单位边。对左线性文法可先对语言反向写右线性文法，再反向所有边并交换初终态得到原语言的 FA。</li><li><strong>FA→RG</strong>。为每个状态 q 建 A_q。每条 q —a→ p 写 A_q→aA_p，终态加 A_q→ε。有多个初态时引入新 S 用单规则选择。若要严格正规形式，可先消 ε 边，然后把到达终态的有标号边额外写成 A_q→a，若初态可接受 ε，再保留 S→ε。</li><li><strong>RE→ε-NDFA（Thompson 构造）</strong>。字母用一条边；ε 用空移边；∅ 用没有通路的起止节点。连接时前图终态经 ε 到后图初态；并时新初态分叉到两图、新终态收回两图出口；星号时新初态可直达新终态、也可进入旧图，旧图出口既可回旧图入口又可去新终态。</li><li><strong>FA→RE（消状态）</strong>。加唯一新头尾，用 ε 接原初、终态；并行边用 <code>|</code> 合并。删 k 时为任意保留的 i、j 更新 <code>Rᵢⱼ←Rᵢⱼ | Rᵢₖ(Rₖₖ)*Rₖⱼ</code>。空边记 ∅，无自环时 ∅*=ε。最后取新初到新终的边。题目可要求写出每一轮合并。</li><li><strong>RG→RE（方程）</strong>。每个非终结符表示从它可生成的语言，A→aB∣b 写 A=aB∣b，逐步代入。对于 A=RA∪B 且 ε∉R，唯一解 A=R*B（Arden 引理）。例 <code>S→aS|bB, B→bB|ε</code>，B=b*，所以 S=a*bb*。若 RE→RG 直接拆式子困难，走 RE→FA→RG；如 <code>(a|b)*a</code> 直接得到 <code>S→aS|bS|a</code>。</li></ol>
+<div class="example"><strong>例题 · 消状态读出 RE</strong></div>
+<p>有边 S —a→ K、K —b→ K、K —c→ Z，S 到 Z 另有 d 直达边。消去 K 时从 S 进去、在 K 循环零次或多次、从 K 出去，得到 <code>ab*c</code>，再与已有通路并起来得 <code>d|ab*c</code>。</p>
+<details class="quiz" id="quiz-3"><summary>自测 · 写出二进制串「至多两个 1，且第二个 1 若存在必须在串尾」的 RE。</summary><div class="answer"><p><code>0* | 0*10* | 0*10*1</code>。三项各对应 0、1、2 个 1。若第二个 1 后面加 0*，就会错误接受 110。</p></div></details></section>
+<section class="chapter" id="ch4" aria-labelledby="ch4-title"><header class="chapter-head"><h2 id="ch4-title">第 4 章 · 词法分析</h2><label class="chapter-complete"><input type="checkbox" value="ch4" aria-label="标记第 4 章为已学完"> 已学完</label></header>
+<p class="source">第4章 词法分析.pdf · pp. 5–13 扫描器及属性字；14–22 设计与实现；23–29 LEX 和 Mini 实习</p>
+<h3 id="ch4-topic-14">单词符号、词素与模式</h3>
+<p><strong>词素</strong>是某次实际出现的字符片段，如 <code>count23</code>。<strong>模式</strong>描述该类词素长什么样，如 <code>letter(letter|digit)*</code>。<strong>Token</strong> 是「种别号加属性」的结果，如 <code>〈id, 指向 count23 的条目〉</code>。常见类别是保留字、标识符、常数、运算符、界符。保留字或界符的种别有时已能确定自身值，其附加属性可空。常数属性可以是值或常数表指针。</p>
+<p>词法分析可独立成趟并生成属性字文件，也可做语法分析器的子程序，每次 <code>nextToken()</code> 扫一个词。前者便于独立调试，后者按需工作、减少中间文件。扫描器通常跳过布局无关的空白与注释并维护行列。遇到需要保留缩进或换行的语言，布局也能参与分词。</p>
+<h3 id="ch4-topic-15">超前搜索、最长匹配与回退</h3>
+<ul><li><code>&lt;</code> 之后要检查下一个字符才能确定 <code>&lt;</code>、<code>&lt;=</code> 或 <code>&lt;&gt;</code>。若下一个字符属于后一个单词，应留下给下一次扫描。</li><li>从缓冲区起点沿 DFA 走，每到接受态记录位置与类别。若再走失败，回到<strong>最后一个可接受位置</strong>，交付该最长词素。同长度若有多条规则可接受，按规定优先级选。只有从未到过接受态才报告非法输入并推进。</li><li>保留字与标识符经常共享扫描路径。先吃完字母数字串，再查保留字表。输入 <code>ifx</code> 是一个标识符，<code>if</code> 才是保留字。字符串内部或注释中的字符由相应状态处理。</li></ul>
+<div class="example"><strong>例题 · Mini 扫描器应输出什么？</strong></div>
+<p>以 <code>if x&lt;=10 then x:=x+1</code> 为例，可依次输出 <code>〈IF〉 〈ID,x〉 〈LE〉 〈NUM,10〉 〈THEN〉 〈ID,x〉 〈ASSIGN〉 〈ID,x〉 〈PLUS〉 〈NUM,1〉</code>。其中第二次使用 x 应查到同一个词素条目；同一个名字若在不同作用域声明，绑定仍要结合语义上下文。输入 <code>x:=1+</code> 能成功扫描出 token，缺少操作数要由语法分析报告。</p>
+<h3 id="ch4-topic-16">状态图、程序设计与 LEX</h3>
+<p>从词法规则生成各单词的状态转换图。初态按首字符分派；识别标识符可于「看到字母」后循环吸收字母、数字，失败时回退多读部分；识别数值按整数、小数、指数等规则增设节点；多字符运算符单独做分支。实现时用转移矩阵+驱动程序，或将状态图改成循环、条件分支。缓冲区有词素起点与探测指针，双缓冲可减少读入调用，靠指针回退或重新定位保住下一个词素开头。</p>
+<p>LEX 的输入通常由定义区、规则区、用户代码区组成，规则写成「正规式 + 动作」。多条规则各自 RE→ε-NDFA，总初态以 ε 连各分支；确定化时记住接受态对应的动作，决定最长匹配和同长优先级；之后生成扫描器程序。典型优先级为最长词素优先，等长取先列规则。Mini 实习复习时可用 <code>标识符→保留字检查、整数→数值转换、:=→整体匹配、注释→跳过、非法字符→行列定位</code> 验证。</p>
+<details class="quiz" id="quiz-4"><summary>自测 · 规则规定整数与标识符分开。输入 <code>123abc</code> 必然是词法错误吗？</summary><div class="answer"><p>看具体词法规则。如果最长匹配得到 NUM(123)、ID(abc)，扫描可成功，语法可能拒绝这种相邻 token。如果语言加了「数字后直接连字母非法」的词法约束，则扫描器应报错。</p></div></details></section>
+<section class="chapter" id="ch5" aria-labelledby="ch5-title"><header class="chapter-head"><h2 id="ch5-title">第 5 章 · 自上而下语法分析</h2><label class="chapter-complete"><input type="checkbox" value="ch5" aria-label="标记第 5 章为已学完"> 已学完</label></header>
+<p class="source">第5章 自上而下语法分析.pdf · pp. 7–18 基本思想与左递归；19–41 LL(1)；42–50 递归子程序；另核对期末笔记的课堂照</p>
+<h3 id="ch5-topic-17">从开始符号预测下一条产生式</h3>
+<p>自上而下从 S 建树，每次展开最左未处理的非终结符。LL(1) 的第一个 L 是从左向右扫描，第二个 L 是构造最左推导，1 是看一个尚未读入的 token。若两条候选都可能以同一输入开头，盲试可能回溯；若 A 先展开到 Aα，会在原输入位置重复调用。</p>
+<h4 id="ch5-topic-18">消除直接与间接左递归</h4>
+<p>设 A→Aα₁∣…∣Aαₘ∣β₁∣…∣βₙ，各 α 非空、β 不以 A 开头。改写为 <code>A→β₁A′|…|βₙA′, A′→α₁A′|…|αₘA′|ε</code>。先选一个能启动的 β，再接零个或多个 α。若没有 β，单纯这组递归没有终结出口。若 α 可空或有循环，化简后仍需检查隐藏左递归。改写会改变语法树形状，语义上若需保持左结合，可以在循环里把运算逐个累积到左操作数。</p>
+<p>间接消除先对非终结符排序 A₁,…,Aₙ。处理 Aᵢ 时按 j=1,…,i−1，拿 Aⱼ 的全部右部替换 Aᵢ→Aⱼγ 中开头的 Aⱼ，再消 Aᵢ 的直接左递归。课件算法用在已预处理的文法上，存在可空前缀和空循环时，先化简并复查 <code>A⇒⁺Aα</code>。</p>
+<div class="example"><strong>例题 · 课件的三符号间接左递归</strong></div>
+<p><code>S→Qc|c, Q→Rb|b, R→Sa|a</code>。取 S,Q,R 顺序。R→Sa 改为 <code>R→Qca|ca</code>，再展开 Q 得 <code>R→Rbca|bca|ca|a</code>。最后 <code>R→bcaR′|caR′|aR′, R′→bcaR′|ε</code>。S、Q 保持原样，因为最左调用只会从 S 到 Q 再到以终结符开头的 R。</p>
+<h4 id="ch5-topic-19">提取左公因子</h4>
+<p><code>A→αβ₁|αβ₂|γ</code> 改为 <code>A→αA′|γ, A′→β₁|β₂</code>。若某候选恰等于 α，对应 β 为 ε。作用是先匹配共同部分，推迟决定分支。反复提取后还要算 SELECT，因为候选开头可以经非终结符推导出相同终结符。</p>
+<h3 id="ch5-topic-20">FIRST、FOLLOW、SELECT 怎样算</h3>
+<ul><li><strong>nullable(A)</strong> 表示 A⇒*ε。先标记直接 A→ε，再反复标记右部全可空的规则左部，直到稳定。</li><li><strong>FIRST(α)</strong> 是 α 能推出的串的首终结符集合，α 可空时再加 ε。串 X₁…Xₙ 从左向右，把 FIRST(Xᵢ)−{ε} 加进去；仅在 Xᵢ 可空时继续看下一个；全可空则加 ε。非终结符的 FIRST 用所有右部反复更新到稳定。</li><li><strong>FOLLOW(A)</strong> 是在某句型中可紧跟 A 的终结符，加结束符的需要另判。起始先令 #∈FOLLOW(S)。对每处 B→αAβ，加 FIRST(β)−{ε} 到 FOLLOW(A)。另当 β 可空或为空时，把 FOLLOW(B) 并到 FOLLOW(A)，直到不再变化。FOLLOW 永远没有 ε。</li><li><strong>SELECT(A→α)</strong> 先取 FIRST(α)−{ε}；若 ε∈FIRST(α)，再并 FOLLOW(A)。同左部各产生式的 SELECT 两两不交，就是表驱动的 LL(1) 判定。文法无左递归、无二义是必要条件，仍需检查表项冲突。课件还区分 LL(1) 文法与能由某个 LL(1) 文法产生的语言，给定文法不合格，可能有等价改写；也存在无法用 LL(1) 文法表示的 CFG 语言。</li></ul>
+<div class="example"><strong>例题 · FIRST 要一直看过可空前缀</strong></div>
+<p><code>S→ABc, A→a|ε, B→b|ε</code>。FIRST(S)={a,b,c}。FOLLOW(A)={b,c}，FOLLOW(B)={c}。SELECT(A→ε)={b,c}、SELECT(B→ε)={c}。输入 c 时依次令 A、B 为空，再匹配 c。若在另一文法 <code>S→Aa, A→a|ε</code> 中，则 A→a 和 A→ε 都会占 M[A,a]，发生冲突。</p>
+<h3 id="ch5-topic-21">表驱动 LL(1)：课件的表达式例题</h3>
+<p>先记住 E 是表达式，T 是项，F 是因子；E′ 和 T′ 负责后续加法和乘法。</p>
+<pre><code>E  → T E′          E′ → + T E′ | ε
+T  → F T′          T′ → * F T′ | ε
+F  → ( E ) | i</code></pre>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table><thead><tr><th scope="col">符号</th><th scope="col">FIRST</th><th scope="col">FOLLOW</th></tr></thead><tbody><tr><td>E</td><td>{ i, ( }</td><td>{ ), # }</td></tr><tr><td>E′</td><td>{ +, ε }</td><td>{ ), # }</td></tr><tr><td>T</td><td>{ i, ( }</td><td>{ +, ), # }</td></tr><tr><td>T′</td><td>{ *, ε }</td><td>{ +, ), # }</td></tr><tr><td>F</td><td>{ i, ( }</td><td>{ *, +, ), # }</td></tr></tbody></table></div>
+<p>例如 E 因 <code>F→(E)</code> 得到右括号，因是开始符号得到 #。T 右边的 E′ 可先推出 + 或推出 ε，故 T 继承 FOLLOW(E)。T′ 在 T 右部末尾，于是 FOLLOW(T′)=FOLLOW(T)。F 的同理推理须再加 *。</p>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table><thead><tr><th scope="col">M</th><th scope="col">i</th><th scope="col">+</th><th scope="col">*</th><th scope="col">(</th><th scope="col">)</th><th scope="col">#</th></tr></thead><tbody><tr><td>E</td><td>TE′</td><td>—</td><td>—</td><td>TE′</td><td>—</td><td>—</td></tr><tr><td>E′</td><td>—</td><td>+TE′</td><td>—</td><td>—</td><td>ε</td><td>ε</td></tr><tr><td>T</td><td>FT′</td><td>—</td><td>—</td><td>FT′</td><td>—</td><td>—</td></tr><tr><td>T′</td><td>—</td><td>ε</td><td>*FT′</td><td>—</td><td>ε</td><td>ε</td></tr><tr><td>F</td><td>i</td><td>—</td><td>—</td><td>(E)</td><td>—</td><td>—</td></tr></tbody></table></div>
+<p>每行写对应左部，列为向前看的单词，只在 SELECT 列中填右部。初始栈 <code># E</code>、输入尾部补 #。栈顶为终结符时必须与当前输入相同，弹栈并消费输入；栈顶为非终结符则查表，弹左部并把右部<strong>逆序入栈</strong>。遇 ε 只弹不压，遇空格报错。栈顶和输入都为 # 时接受。</p>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table><thead><tr><th scope="col">步</th><th scope="col">栈（右侧为顶）</th><th scope="col">剩余输入</th><th scope="col">动作</th></tr></thead><tbody><tr><td>1</td><td># E</td><td>i*i#</td><td>E→TE′</td></tr><tr><td>2</td><td># E′ T</td><td>i*i#</td><td>T→FT′</td></tr><tr><td>3</td><td># E′ T′ F</td><td>i*i#</td><td>F→i</td></tr><tr><td>4</td><td># E′ T′ i</td><td>i*i#</td><td>匹配 i</td></tr><tr><td>5</td><td># E′ T′</td><td>*i#</td><td>T′→*FT′</td></tr><tr><td>6</td><td># E′ T′ F *</td><td>*i#</td><td>匹配 *</td></tr><tr><td>7</td><td># E′ T′ F</td><td>i#</td><td>F→i</td></tr><tr><td>8</td><td># E′ T′ i</td><td>i#</td><td>匹配 i</td></tr><tr><td>9</td><td># E′ T′</td><td>#</td><td>T′→ε</td></tr><tr><td>10</td><td># E′</td><td>#</td><td>E′→ε</td></tr><tr><td>11</td><td>#</td><td>#</td><td>接受</td></tr></tbody></table></div>
+<p>最左推导 <code>E⇒TE′⇒FT′E′⇒iT′E′⇒i*FT′E′⇒i*iT′E′⇒i*iE′⇒i*i</code>。F 的第一处产生 i，第二处 F 来自 T′→*FT′。语法树按展开顺序连接下列父子关系。</p>
+<div class="tree" role="group" aria-label="i*i 的完整语法分析树"><code>E</code><ul><li><code>T</code><ul><li><code>F</code><ul><li><code>i</code></li></ul></li><li><code>T′</code><ul><li><code>*</code></li><li><code>F</code><ul><li><code>i</code></li></ul></li><li><code>T′</code><ul><li><code>ε</code></li></ul></li></ul></li></ul></li><li><code>E′</code><ul><li><code>ε</code></li></ul></li></ul></div>
+<p>对 <code>i*)</code>，前 6 步结构相同。消费 * 后，栈为 <code># E′ T′ F</code>，输入为 <code>)#</code>。查得 M[F,)] 为空，在右括号处报错，因为 * 后期待因子。写答案时先写「查了哪个表项」，再写「为何报错」。</p>
+<div class="lab" data-lab="ll"><h4>逐步演练 · LL(1)</h4><p>使用 i、+、*、(、)。例如 i*(i+i)。</p><form><label for="ll-input">输入符号串</label><div class="controls"><input id="ll-input" value="i*i" autocomplete="off" spellcheck="false"><button data-action="start" type="submit">从头分析</button><button type="button" data-value="i*i">i*i</button><button type="button" data-value="i*)">i*)</button></div><div class="lab-actions"><button type="button" data-action="next" disabled>下一步</button><button type="button" data-action="all" disabled>全部步骤</button></div></form><output aria-live="polite"></output><div class="table-wrap" tabindex="0" aria-label="逐步分析过程" hidden><table><thead><tr><th scope="col">步</th><th scope="col">分析栈（右侧为顶）</th><th scope="col">剩余输入</th><th scope="col">动作</th></tr></thead><tbody></tbody></table></div></div>
+<h3 id="ch5-topic-22">递归子程序法</h3>
+<p>为每个非终结符编一个函数，用其候选的 SELECT 决定分支。碰到终结符就用 match 核对并推进，碰到非终结符就调用函数；ε 分支返回。重复结构常改为循环。表驱动维护显式栈，递归下降借调用栈维护未处理的操作。</p>
+<pre><code>parseE(): parseT(); while lookahead == &#39;+&#39;: match(&#39;+&#39;); parseT()
+parseT(): parseF(); while lookahead == &#39;*&#39;: match(&#39;*&#39;); parseF()
+parseF():
+    if lookahead == &#39;i&#39;: match(&#39;i&#39;)
+    else if lookahead == &#39;(&#39;: match(&#39;(&#39;); parseE(); match(&#39;)&#39;)
+    else: error(&quot;期待 i 或 (&quot;)
+主程序：parseE(); match(&#39;#&#39;)</code></pre>
+<p>这个版本把 E′、T′ 的重复用循环表达，错误 token 最终会在外层匹配右括号或 # 时定位。如需与 LL 表完全一致的报错位置，可在循环结束前验证 lookahead 在相应 FOLLOW 中。Mini 语法实习可直接接第 4 章输出，分别为程序头、语句块、赋值和表达式编写识别函数。</p>
+<details class="quiz" id="quiz-5"><summary>自测 · <code>S→aAB, A→b|ε, B→c|ε</code>。求 FOLLOW(A) 和 SELECT(A→ε)，并说明是否 LL(1)。</summary><div class="answer"><p>FOLLOW(A)={c,#}，B 可空所以 # 从 FOLLOW(S) 传来。SELECT(A→ε)={c,#}，与 {b} 不交；B 的两个候选 SELECT 为 {c} 与 {#}。S 只有一个候选，整套表无冲突，所以是 LL(1)。</p></div></details></section>
+<section class="chapter" id="ch6" aria-labelledby="ch6-title"><header class="chapter-head"><h2 id="ch6-title">第 6 章 · 自下而上语法分析</h2><label class="chapter-complete"><input type="checkbox" value="ch6" aria-label="标记第 6 章为已学完"> 已学完</label></header>
+<p class="source">第6章 自下而上语法分析.pdf · pp. 5–12 移进归约、短语；13–20 优先分析（课件自学）</p>
+<h3 id="ch6-topic-23">移进、归约、接受、报错</h3>
+<p>自下而上从输入往树根建。移动分界线时，移进把输入的下一个符号推栈，归约用产生式左部代替栈顶的句柄，不读取新输入。如果栈和未读串拼起来是一个最右推导中的句型，它叫<strong>规范句型</strong>。规范归约是最右推导倒着走。核心问题是「现在移进还是归约」和「若归约，用哪条规则」，优先分析和 LR 给不同的决策办法。</p>
+<div class="example"><strong>例题 · 把 abbcde 归约成 S</strong></div>
+<p><code>S→aAcBe, A→b|Ab, B→d</code>。规范归约为 <code>abbcde⇒aAbcde⇒aAcde⇒aAcBe⇒S</code>。第一次读到 b 并归约 b→A，第二次读到 b 后归约栈顶 Ab→A。此时如果随意取最右边的 b 归约，会得到错误位置处的 A。</p>
+<h3 id="ch6-topic-24">短语、直接短语、句柄和素短语</h3>
+<p>若 S⇒*xAy 且 A⇒⁺u，则此处的 u 是句型 xuy 相对 A 的<strong>短语</strong>。在一棵固定的分析树上，取任意有展开的子树，叶子按顺序读出来即得短语。一个产生式一步推出的子串为<strong>直接短语</strong>，它来自只有父子两层的简单子树。对规范句型，相应树的最左直接短语就是<strong>句柄</strong>。同样拼写的短语位于不同位置时要区分；含 ε 的直接短语位置由树确定。若文法二义，必须说明选定的树或规范推导。</p>
+<div class="example"><strong>例题 · 课件的 baabaab 短语题</strong></div>
+<p><code>S→AB, A→Aa|bB, B→a|Sb</code>。一棵树的顶层 S 分为 A[1..3] 和 B[4..7]。左侧 A[1..3] 经 A→Aa，内部 A[1..2] 经 A→bB，B[2]→a。右侧 B[4..7] 经 B→Sb，S[4..6] 经 S→AB，其中 A[4..5] 经 A→bB，B[5]→a，最后 B[6]→a。位置从 1 起。</p>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table><thead><tr><th scope="col">子树根</th><th scope="col">叶子位置</th><th scope="col">短语</th><th scope="col">直接？</th></tr></thead><tbody><tr><td>B</td><td>2</td><td>a</td><td>是（句柄）</td></tr><tr><td>A</td><td>1–2</td><td>ba</td><td>否</td></tr><tr><td>A</td><td>1–3</td><td>baa</td><td>否</td></tr><tr><td>B</td><td>5</td><td>a</td><td>是</td></tr><tr><td>A</td><td>4–5</td><td>ba</td><td>否</td></tr><tr><td>B</td><td>6</td><td>a</td><td>是</td></tr><tr><td>S</td><td>4–6</td><td>baa</td><td>否</td></tr><tr><td>B</td><td>4–7</td><td>baab</td><td>否</td></tr><tr><td>S</td><td>1–7</td><td>baabaab</td><td>否</td></tr></tbody></table></div>
+<p>素短语是至少含一个终结符且不包含更小素短语的短语。表达式的树中 <code>E→T→F→i</code> 若句型停在 i，这个 i 是素短语。算符优先寻找的是<strong>最左素短语</strong>。单位产生式形成的层级有时被归约时的占位符略去，核对文法成员资格时仍要保证非终结符之间的对应合法。</p>
+<h3 id="ch6-topic-25">简单优先分析（自学）</h3>
+<p>对全部文法符号建矩阵。记 L(B) 为 B 至少推导一步可得到的最左文法符号，R(B) 类似取最右。遍历产生式右部的相邻符号 X、Y：</p>
+<ul><li>写 X ≐ Y。</li><li>若 Y 是非终结符，对每个 b∈L(Y) 写 X ⋖ b。</li><li>若 X 是非终结符，对每个 a∈R(X) 写 a ⋗ Y；若 Y 也是非终结符，再写 a ⋗ b（b∈L(Y)）。</li></ul>
+<p>若同一对符号出现多种关系，或两条产生式有相同右部导致归约不唯一，就不能作为简单优先文法使用。比较栈顶文法符号与当前输入：遇 ⋖、≐ 移进；遇 ⋗ 从栈顶左找，跨过连续 ≐，越过最近的 ⋖ 划定句柄，再按完整右部归约。边界符 # 给合法开头、结尾提供边界。</p>
+<div class="example"><strong>例题 · 简单优先如何划句柄？</strong></div>
+<p><code>S→aAb, A→c</code> 有 a ≐ A、A ≐ b、a ⋖ c、c ⋗ b。处理 <code>acb</code> 时先压 a、c；见 b，由 a ⋖ c ⋗ b 归约 c→A；现在 A ≐ b，移进 b；见 #，由 # ⋖ a ≐ A ≐ b ⋗ # 归约 aAb→S，接受。</p>
+<h3 id="ch6-topic-26">算符优先分析（自学）</h3>
+<p>算符文法 OG 的每个右部无相邻非终结符，构造通常也排除 ε 右部。对每对<strong>终结符</strong>至多有一种优先关系才是 OPG。FIRSTVT 与 FIRST 不同，即使非终结符不可空，若有 A→B a… 也把紧随 B 的 a 加入 FIRSTVT(A)；A→a… 直接加 a；A→B… 传播 FIRSTVT(B)。LASTVT 镜像处理 A→…a、A→…aB、A→…B。</p>
+<ul><li>若右部出现 ab 或 aBb，则 a ≐ b（a、b 是终结符，B 是非终结符）。</li><li>若右部出现 aB，则 a ⋖ b 对 b∈FIRSTVT(B)；出现 Bb，则 a ⋗ b 对 a∈LASTVT(B)。</li><li>加上 # ⋖ FIRSTVT(S)、LASTVT(S) ⋗ #。若用扩展产生式 <code>S₀→#S#</code>，还可写 # ≐ #。实际接受时栈需归到开始符号（或验过 N 可作开始符号）。</li></ul>
+<div class="example"><strong>例题 · 从表达式文法造矩阵</strong></div>
+<p>取 <code>E→E+T|T, T→T*F|F, F→(E)|i</code>。FIRSTVT(F)={ (,i }；FIRSTVT(T) 增 *；FIRSTVT(E) 再增 +。LASTVT 分别为 { ),i }、{ *,),i }、{ +,*,),i }。<code>E→E+T</code> 给 + ⋖ * 和 + ⋗ +；<code>T→T*F</code> 给 * ⋗ *；<code>F→(E)</code> 给 ( ≐ )。</p>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table><thead><tr><th scope="col">行＼列</th><th scope="col">+</th><th scope="col">*</th><th scope="col">i</th><th scope="col">(</th><th scope="col">)</th><th scope="col">#</th></tr></thead><tbody><tr><td>+</td><td>⋗</td><td>⋖</td><td>⋖</td><td>⋖</td><td>⋗</td><td>⋗</td></tr><tr><td>*</td><td>⋗</td><td>⋗</td><td>⋖</td><td>⋖</td><td>⋗</td><td>⋗</td></tr><tr><td>i</td><td>⋗</td><td>⋗</td><td>—</td><td>—</td><td>⋗</td><td>⋗</td></tr><tr><td>(</td><td>⋖</td><td>⋖</td><td>⋖</td><td>⋖</td><td>≐</td><td>—</td></tr><tr><td>)</td><td>⋗</td><td>⋗</td><td>—</td><td>—</td><td>⋗</td><td>⋗</td></tr><tr><td>#</td><td>⋖</td><td>⋖</td><td>⋖</td><td>⋖</td><td>—</td><td>接受</td></tr></tbody></table></div>
+<p>每次只比<strong>栈中最近的终结符</strong>和当前输入。遇 ⋗ 从栈顶终结符沿 ≐ 向左跨，再找最近 ⋖。被这些边界围住的子串连同其中的非终结符一起归约。分析 <code>(i+i)*i</code> 时，见 + 时把括号内第一个 i 归约，见 ) 时把第二个 i 归约，继续由 ( ⋖ + ⋗ ) 归约 <code>N+N</code>，由 ( ≐ ) 移进 )。见 * 时归约 <code>(N)</code>，再移进 * 和末 i，输入到 # 后依次归约 i 和 <code>N*N</code>。N 是讲解里的非终结符占位，具体可检查 F 能经单规则被 T、E 使用。</p>
+<details class="quiz" id="quiz-6"><summary>自测 · 在这个文法中，为什么 + ⋖ *，却没有直接要求两个运算符相邻？</summary><div class="answer"><p>它来自 <code>E→E+T</code> 与 <code>*∈FIRSTVT(T)</code>。矩阵比较的是栈上最近的终结符和当前输入，已经归约好的非终结符可隔在它们中间，如 <code>i+i*i</code> 中加号和乘号之间的 i。</p></div></details></section>
+<section class="chapter" id="ch7" aria-labelledby="ch7-title"><header class="chapter-head"><h2 id="ch7-title">第 7 章 · 自下而上 LR(k) 分析</h2><label class="chapter-complete"><input type="checkbox" value="ch7" aria-label="标记第 7 章为已学完"> 已学完</label></header>
+<p class="source">第7章 自下而上LR(k)分析方法.pdf · pp. 6–16 总控；17–41 LR(0)；42–51 SLR(1)；52–71 LR(1)；72–81 LALR(1)；82–106 比较与二义文法</p>
+<h3 id="ch7-topic-27">LR 的状态在记什么</h3>
+<p>LR(k) 从左到右读输入，做最右推导的逆过程，用至多 k 个向前看符号确定动作。栈上的符号是一个<strong>活前缀</strong>，即某个规范句型的前缀且未超过其句柄右端。它可以只含句柄之前的串、含句柄的一部分，或含整个句柄。状态栈保留从活前缀 DFA 的初态走到现在的路径。圆点项目 <code>A→α·β</code> 表示 α 已匹配、β 待识别。</p>
+<ul><li>圆点在终结符前，是移进候选；在非终结符前，预测该非终结符的开头，并在完整识别它后做 GOTO；在末尾是归约候选。右部 ε 的项目只有 <code>A→·</code>，可以归约且弹 0 项。</li><li>增广产生式 <code>S′→S</code> 给唯一接受项目 <code>S′→S·</code>。只有向前看 # 时填 acc。</li><li><strong>ACTION[state,a]</strong> 查终结符列，给移进 sⱼ、归约 rₖ、acc 或 error。<strong>GOTO[state,A]</strong> 查非终结符列，给归约后转到的新状态。</li><li>移进把输入 a 与新状态 j 推栈并前进。归约 A→β 时弹 |β| 个符号和同数目的状态，把 A 与 GOTO[露出的栈顶状态,A] 推栈，输入指针保持。两个栈对齐，状态栈比符号栈去除底符号后的项数多 1。</li></ul>
+<h3 id="ch7-topic-28">LR(0) 的 CLOSURE / GOTO 与完整例题</h3>
+<p>先给产生式编号。CLOSURE(I) 从已有项目出发，若有 A→α·Bβ，对 B 的每条产生式 B→γ 加入 B→·γ，直至不变。GOTO(I,X) 取 I 中圆点前看的符号为 X 的项目，把圆点右移一位，再做闭包。初态 I₀=CLOSURE({S′→·S})，把每个非空的新集合编号。项目集是否已经存在，要比整个集合。</p>
+<div class="example"><strong>例题 · S→CC，C→cC∣d</strong></div>
+<p>编号 (0) S′→S、(1) S→CC、(2) C→cC、(3) C→d。I₀ 因 <code>S′→·S</code> 加 <code>S→·CC</code>，继而因第一个 C 加其两个初始项目。GOTO(I₀,c) 的核心是 <code>C→c·C</code>，闭包再加 C 的两个初始项目。</p>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table><thead><tr><th scope="col">状态</th><th scope="col">项目集</th><th scope="col">非空转换</th></tr></thead><tbody><tr><td>0</td><td>S′→·S；S→·CC；C→·cC；C→·d</td><td>S→1，C→2，c→3，d→4</td></tr><tr><td>1</td><td>S′→S·</td><td>—</td></tr><tr><td>2</td><td>S→C·C；C→·cC；C→·d</td><td>C→5，c→3，d→4</td></tr><tr><td>3</td><td>C→c·C；C→·cC；C→·d</td><td>C→6，c→3，d→4</td></tr><tr><td>4</td><td>C→d·</td><td>—</td></tr><tr><td>5</td><td>S→CC·</td><td>—</td></tr><tr><td>6</td><td>C→cC·</td><td>—</td></tr></tbody></table></div>
+<p>终结符转换写 s，非终结符转换填 GOTO。普通归约项目在 LR(0) 中给<strong>全部终结符和 #</strong> 填同一个 r。空格代表错误。表中任一格有两个不同动作就有冲突。</p>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table><thead><tr><th scope="col">状态</th><th scope="col">c</th><th scope="col">d</th><th scope="col">#</th><th scope="col">GOTO S</th><th scope="col">GOTO C</th></tr></thead><tbody><tr><td>0</td><td>s3</td><td>s4</td><td>—</td><td>1</td><td>2</td></tr><tr><td>1</td><td>—</td><td>—</td><td>acc</td><td>—</td><td>—</td></tr><tr><td>2</td><td>s3</td><td>s4</td><td>—</td><td>—</td><td>5</td></tr><tr><td>3</td><td>s3</td><td>s4</td><td>—</td><td>—</td><td>6</td></tr><tr><td>4</td><td>r3</td><td>r3</td><td>r3</td><td>—</td><td>—</td></tr><tr><td>5</td><td>r1</td><td>r1</td><td>r1</td><td>—</td><td>—</td></tr><tr><td>6</td><td>r2</td><td>r2</td><td>r2</td><td>—</td><td>—</td></tr></tbody></table></div>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table><thead><tr><th scope="col">状态栈（右端为顶）</th><th scope="col">符号栈</th><th scope="col">余串</th><th scope="col">动作</th></tr></thead><tbody><tr><td>0</td><td>#</td><td>cdd#</td><td>s3</td></tr><tr><td>0 3</td><td># c</td><td>dd#</td><td>s4</td></tr><tr><td>0 3 4</td><td># c d</td><td>d#</td><td>r3，GOTO[3,C]=6</td></tr><tr><td>0 3 6</td><td># c C</td><td>d#</td><td>r2，GOTO[0,C]=2</td></tr><tr><td>0 2</td><td># C</td><td>d#</td><td>s4</td></tr><tr><td>0 2 4</td><td># C d</td><td>#</td><td>r3，GOTO[2,C]=5</td></tr><tr><td>0 2 5</td><td># C C</td><td>#</td><td>r1，GOTO[0,S]=1</td></tr><tr><td>0 1</td><td># S</td><td>#</td><td>acc</td></tr></tbody></table></div>
+<p>归约产生式编号依次为 3、2、3、1，倒过来就是最右推导的规则顺序。写作 <code>S⇒CC⇒Cd⇒cCd⇒cdd</code>。状态编号若由不同搜索顺序产生，可以不同，转移与表须自洽。</p>
+<div class="lab" data-lab="lr"><h4>逐步演练 · LR(0)</h4><p>使用 c、d。这个文法接受 c*dc*d，例如 ccdd。</p><form><label for="lr-input">输入符号串</label><div class="controls"><input id="lr-input" value="cdd" autocomplete="off" spellcheck="false"><button data-action="start" type="submit">从头分析</button><button type="button" data-value="cdd">cdd</button><button type="button" data-value="cd">cd</button></div><div class="lab-actions"><button type="button" data-action="next" disabled>下一步</button><button type="button" data-action="all" disabled>全部步骤</button></div></form><output aria-live="polite"></output><div class="table-wrap" tabindex="0" aria-label="逐步分析过程" hidden><table><thead><tr><th scope="col">步</th><th scope="col">状态栈</th><th scope="col">符号栈</th><th scope="col">剩余输入</th><th scope="col">动作</th></tr></thead><tbody></tbody></table></div></div>
+<h3 id="ch7-topic-29">SLR(1)：用 FOLLOW 缩小归约范围</h3>
+<p>SLR(1) 与 LR(0) 用<strong>同一个活前缀 DFA</strong>。仅当 <code>a∈FOLLOW(A)</code> 时，项目 A→β· 才在 ACTION[i,a] 填 r。若同状态有移进 x 和归约 A→β·，只检查 x 是否在 FOLLOW(A)；两个归约的 FOLLOW 必须不交。解释理由是 A 在任何合法句型中若归约完成，其后面只可能是 FOLLOW(A) 的某个符号。</p>
+<div class="example"><strong>例题 · 手算一格就能解释 LR(0) 和 SLR(1) 差异</strong></div>
+<p>取 <code>S→aA|ab, A→c|ε</code>。沿初态的 a 边后，有 <code>S→a·A, S→a·b, A→·c, A→·</code>。补空的 A→ε 在 LR(0) 试图对所有输入归约，会与 b、c 的移进冲突。SLR 只对 FOLLOW(A)={#} 归约，b、c 两格仍移进。余下的归约、接受状态均无冲突，所以是 SLR(1) 文法。</p>
+<h3 id="ch7-topic-30">LR(1)：向前看符号属于当前项目</h3>
+<p>项目 <code>[A→α·β,a]</code> 的 a 描述在这个上下文里 A 整体结束后可跟什么。CLOSURE 遇 <code>[A→α·Bβ,a]</code> 时，对 B→γ 和每个 <code>b∈FIRST(βa)</code> 加 <code>[B→·γ,b]</code>。β 为空或可空时，a 才可能传入。GOTO 移圆点并<strong>保留项目的向前看符号</strong>，再做闭包。构表时只在归约项目的 a 列填 r。对同一项目核心可将多个 a 并在一行书写。同一 LR(1) 状态要比较带向前看符号的所有项目。</p>
+<div class="example"><strong>例题 · 课件的「LR(1) 但非 SLR(1)」冲突</strong></div>
+<p><code>S→L=R|R, L→*R|i, R→L</code>。I₀ 从 <code>[S′→·S,#]</code> 加两条 S 的初始项目。由于 <code>[S→·L=R,#]</code>，预测 L 时 = 来自 FIRST(=R#)；由于 <code>[S→·R,#]</code>，预测 <code>[R→·L,#]</code>，再把 # 传到 L。</p>
+<pre><code>I₀：[S′→·S,#] [S→·L=R,#] [S→·R,#] [R→·L,#]
+    [L→·*R, {=,#}] [L→·i, {=,#}]
+GOTO(I₀,L)：[S→L·=R,#] [R→L·,#]</code></pre>
+<p>SLR 算出 FOLLOW(R)={=,#}（= 先从 S→L=R 进入 FOLLOW(L)，再由 L→*R 传播）。在 GOTO(I₀,L) 的 = 列，既想移进又想按 R→L 归约。LR(1) 中 R→L· 只在 # 上归约，读 = 可以移进。继续构造各状态可核实整张 LR(1) 表无冲突。</p>
+<h4 id="ch7-topic-31">课件赋值文法的完整 LR(1) 项目集与分析表</h4>
+<p>编号 (0) S′→S、(1) S→L=R、(2) S→R、(3) L→*R、(4) L→i、(5) R→L。初态为 0，按 S、L、R、*、i、= 的次序对每个状态求 GOTO。项目写作「带点产生式，展望符」。花括号表示同核心的不同展望符。手算核对两类回路：状态 4 经过 * 回到自身，状态 11 读 * 也回到自身。</p>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table><thead><tr><th scope="col">状态</th><th scope="col">LR(1) 项目</th><th scope="col">非空转换</th></tr></thead><tbody><tr><td>0</td><td>S′→·S，#；S→·L=R，#；S→·R，#；L→·*R，{#,=}；L→·i，{#,=}；R→·L，#</td><td>S→1，L→2，R→3，*→4，i→5</td></tr><tr><td>1</td><td>S′→S·，#</td><td>—</td></tr><tr><td>2</td><td>S→L·=R，#；R→L·，#</td><td>=→6</td></tr><tr><td>3</td><td>S→R·，#</td><td>—</td></tr><tr><td>4</td><td>L→·*R，{#,=}；L→*·R，{#,=}；L→·i，{#,=}；R→·L，{#,=}</td><td>L→7，R→8，*→4，i→5</td></tr><tr><td>5</td><td>L→i·，{#,=}</td><td>—</td></tr><tr><td>6</td><td>S→L=·R，#；L→·*R，#；L→·i，#；R→·L，#</td><td>L→9，R→10，*→11，i→12</td></tr><tr><td>7</td><td>R→L·，{#,=}</td><td>—</td></tr><tr><td>8</td><td>L→*R·，{#,=}</td><td>—</td></tr><tr><td>9</td><td>R→L·，#</td><td>—</td></tr><tr><td>10</td><td>S→L=R·，#</td><td>—</td></tr><tr><td>11</td><td>L→·*R，#；L→*·R，#；L→·i，#；R→·L，#</td><td>L→9，R→13，*→11，i→12</td></tr><tr><td>12</td><td>L→i·，#</td><td>—</td></tr><tr><td>13</td><td>L→*R·，#</td><td>—</td></tr></tbody></table></div>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table><thead><tr><th scope="col">状态</th><th scope="col">*</th><th scope="col">i</th><th scope="col">=</th><th scope="col">#</th><th scope="col">GOTO S</th><th scope="col">GOTO L</th><th scope="col">GOTO R</th></tr></thead><tbody><tr><td>0</td><td>s4</td><td>s5</td><td>—</td><td>—</td><td>1</td><td>2</td><td>3</td></tr><tr><td>1</td><td>—</td><td>—</td><td>—</td><td>acc</td><td>—</td><td>—</td><td>—</td></tr><tr><td>2</td><td>—</td><td>—</td><td>s6</td><td>r5</td><td>—</td><td>—</td><td>—</td></tr><tr><td>3</td><td>—</td><td>—</td><td>—</td><td>r2</td><td>—</td><td>—</td><td>—</td></tr><tr><td>4</td><td>s4</td><td>s5</td><td>—</td><td>—</td><td>—</td><td>7</td><td>8</td></tr><tr><td>5</td><td>—</td><td>—</td><td>r4</td><td>r4</td><td>—</td><td>—</td><td>—</td></tr><tr><td>6</td><td>s11</td><td>s12</td><td>—</td><td>—</td><td>—</td><td>9</td><td>10</td></tr><tr><td>7</td><td>—</td><td>—</td><td>r5</td><td>r5</td><td>—</td><td>—</td><td>—</td></tr><tr><td>8</td><td>—</td><td>—</td><td>r3</td><td>r3</td><td>—</td><td>—</td><td>—</td></tr><tr><td>9</td><td>—</td><td>—</td><td>—</td><td>r5</td><td>—</td><td>—</td><td>—</td></tr><tr><td>10</td><td>—</td><td>—</td><td>—</td><td>r1</td><td>—</td><td>—</td><td>—</td></tr><tr><td>11</td><td>s11</td><td>s12</td><td>—</td><td>—</td><td>—</td><td>9</td><td>13</td></tr><tr><td>12</td><td>—</td><td>—</td><td>—</td><td>r4</td><td>—</td><td>—</td><td>—</td></tr><tr><td>13</td><td>—</td><td>—</td><td>—</td><td>r3</td><td>—</td><td>—</td><td>—</td></tr></tbody></table></div>
+<p>例如输入 <code>i=i#</code>，依次移进左 i 到 5，读 = 时按 L→i 归约，GOTO[0,L]=2。移进 = 到 6，再移进右 i 到 12。读 # 时按 L→i 归约到 9，按 R→L 归约到 10，然后按 S→L=R 归约到 1，接受。左 i 所在状态 5 在 = 可归约，右 i 所在状态 12 只允许 #。</p>
+<h3 id="ch7-topic-32">LALR(1)：合并同心状态</h3>
+<p>从规范 LR(1) 项目集出发，忽略向前看的符号后，其 LR(0) 核心项目集合完全相同的状态才合并。相同核心项目的向前看集合做<strong>并集</strong>，把相关 GOTO 一起重定向，重查冲突。对无冲突的规范 LR(1) 表，同心合并不会新增移进/归约冲突（移进由核心确定，已有归约来自某个原状态），但可能新增归约/归约冲突。</p>
+<p>在上一例的状态编号下，合并 4 与 11、5 与 12、7 与 9、8 与 13，得到 10 个 LALR 状态。状态 2 与 7 也都含 R→L·，但 2 还含 S→L·=R，核心不相同。合并后重定向转移再检查各格，此例没有产生新冲突。</p>
+<div class="example"><strong>例题 · 两个本来不冲突的状态合并后出错</strong></div>
+<p><code>S→aAd|bAe|aBe|bBd, A→c, B→c</code>。读 ac 后有 <code>[A→c·,d]</code>、<code>[B→c·,e]</code>，读 bc 后有 <code>[A→c·,e]</code>、<code>[B→c·,d]</code>。同心合并后，两个项目都在 d、e 两列归约，出现归约/归约冲突。因此这个例子能区分 LR(1) 与 LALR(1)。</p>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table><thead><tr><th scope="col">方法</th><th scope="col">状态集合</th><th scope="col">普通归约项目 A→β· 的填表范围</th></tr></thead><tbody><tr><td>LR(0)</td><td>LR(0) 规范项目集</td><td>所有终结符及 #</td></tr><tr><td>SLR(1)</td><td>同 LR(0)</td><td>FOLLOW(A)</td></tr><tr><td>LR(1)</td><td>有展望符的规范 LR(1) 项目集</td><td>当前项目的展望符</td></tr><tr><td>LALR(1)</td><td>合并 LR(1) 同心状态</td><td>合并后的各项目展望符</td></tr></tbody></table></div>
+<p>能力按文法类有 LR(0) ⊊ SLR(1) ⊊ LALR(1) ⊊ LR(1)。LALR 状态数在通常的构造中和 LR(0) 同量级（对常规的已化简文法合并后对应同一组 LR(0) 状态），不会超过规范 LR(1) 的状态数。LR(k) 文法无二义，给定 k 可判定一个 CFG 是否 LR(k)；课件还指出，给定任意 CFG 后问是否存在某个这样的 k，一般不可判定。</p>
+<h3 id="ch7-topic-33">二义文法的冲突消解与语法错误</h3>
+<p>可用外部优先级和结合性给有冲突的分析表选动作。典型 <code>E→E+E|E*E|i</code> 在已有 <code>E+E</code> 且当前输入 * 时，* 优先级高，选移进；当前输入 + 且 + 左结合，选归约；右结合选移进；不可结合可将格置错。对于 <code>if E then S</code> 与 <code>if E then S else S</code>，遇 else 时选移进，让 else 结合最近未配对的 if。若题目问「原文法是否 LR」，应报告原冲突及解决策略。</p>
+<p>LL 和 LR 都可检查空表项并报告出错位置。恐慌模式常丢弃输入直到分号、右括号或块结束等同步符号，再调整栈寻找可继续的状态。LR 显式记录已读上下文；LL 用栈顶非终结符预测接下来怎么展开。</p>
+<details class="quiz" id="quiz-7"><summary>自测 · LR(1) 项目 <code>[S→A·BC,#]</code> 预测 B 时用 FIRST(C) 还是 FIRST(C#)？</summary><div class="answer"><p>用 FIRST(C#)。若 C 可空，# 进入 B 的展望符；若 C 含可作为首字符的 d，则 d 也进入。展望符是终结符或 #，不会是 ε。</p></div></details></section>
+<section class="chapter" id="ch8" aria-labelledby="ch8-title"><header class="chapter-head"><h2 id="ch8-title">第 8 章 · 语法制导翻译</h2><label class="chapter-complete"><input type="checkbox" value="ch8" aria-label="标记第 8 章为已学完"> 已学完</label></header>
+<p class="source">第8章 语法制导翻译法.pdf · pp. 6–24 语义与属性；25–42 代码结构与中间形式；43–56 赋值、布尔；58–66 控制语句</p>
+<h3 id="ch8-topic-34">从「能读」到「知道怎么执行」</h3>
+<p>语义分析一方面验证名称、作用域、类型、操作数、参数个数和控制语句约束，另一方面为生成代码收集信息。例 <code>x := y+2.5</code>，若 y 为整数且按课件场景采用实数加法，可先生成 <code>t1=inttoreal(y)</code>，再生成 <code>t2=t1+2.5</code>；x 能否接收 t2 由语言赋值规则决定。类型转换、内存地址、分支目标都是翻译要补上的信息。</p>
+<h3 id="ch8-topic-35">属性文法、SDD 和翻译方案</h3>
+<p>给 CFG 的符号附加属性，给产生式附语义规则。属性可有 <code>type</code>（类型）、<code>val</code>（值）、<code>place</code>（结果存放位置）、<code>code</code>（生成的指令）。词素值如 <code>num.lexval</code> 常由扫描器提供。</p>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table><thead><tr><th scope="col">概念</th><th scope="col">数据怎样流动</th><th scope="col">例子</th></tr></thead><tbody><tr><td>综合属性</td><td>由子结点信息求父结点</td><td>E→E₁+T，E.val=E₁.val+T.val</td></tr><tr><td>继承属性</td><td>可由父结点或兄弟结点信息求子结点</td><td>D→T L，L.in=T.type</td></tr><tr><td>SDD（语法制导定义）</td><td>给文法配属性及定义它们的规则</td><td>描述属性依赖关系</td></tr><tr><td>SDT（翻译方案 / 翻译文法）</td><td>在产生式右部嵌入具体执行动作</td><td><code>E′→+T { 输出 + } E′</code></td></tr></tbody></table></div>
+<p>属性依赖图用「被读取的属性→被计算的属性」连边，按拓扑序求值；有环时不能按这套依赖直接求值。<strong>S 属性定义</strong>只有综合属性，适合 LR 归约时求值。<strong>L 属性定义</strong>限制继承属性依赖父结点的继承属性和它左侧兄弟相关属性，适合从左到右一遍求值。显式的语义动作要放在所需数据已经就绪的位置。</p>
+<div class="example"><strong>例题 · 声明 <code>real id1,id2,id3</code> 怎样填类型？</strong></div>
+<p><code>D→T L, T→real|int, L→id R, R→,id R₁|ε</code>。T.type 取 real，然后 L.in=T.type；L 将 real 填给 id，并令 R.in=L.in。每次 R 扫到新的 id 都填 R.in，并继续传给 R₁。real 是从 T 综合出来的，标识符列表的类型信息靠继承传递。</p>
+<h3 id="ch8-topic-36">中间表示：树、后缀、四元式和三元式</h3>
+<ul><li><strong>语法树 / AST</strong>。完整分析树保留语法层次，AST 可去掉括号及仅用于语法控制的中间结点，父结点为运算或语句，子结点为操作数。DAG 进一步可共享等价子表达式。</li><li><strong>逆波兰式（后缀式）</strong>。先左操作数、再右操作数、再操作符。求值遇数入栈，遇二元操作先弹右再弹左，运算后入栈。例 <code>12+a*b</code> 输出 <code>12 a b * +</code>。<code>x:=a-b</code> 可按课件顺序写 <code>x a b - :=</code>（左值在前）。控制流可加 <code>目标 jf</code>（假跳转）或 <code>目标 j</code>（无条件跳转），按后缀流项目编号。</li><li><strong>四元式</strong> <code>(op,arg1,arg2,result)</code>。二元运算写两个参数和临时结果，赋值写 <code>(:=,源,_,目的)</code>，无条件跳写 <code>(j,_,_,目标)</code>。一元负号可写 <code>(uminus,x,_,t)</code>。每个地址、结果都显式，移动代码时临时变量引用好维护。</li><li><strong>三元式</strong> <code>(op,arg1,arg2)</code>，运算结果用本条编号引用，赋值按课件写 <code>(:=,值,地址)</code>。<strong>间接三元式</strong>另用指针表表达执行顺序，调整指针表比重写多处结果编号容易。</li></ul>
+<div class="example"><strong>例题 · 译 x := a + b * 2，假定类型已经匹配</strong></div>
+<pre><code>AST：assign(x, add(a, mul(b, 2)))
+后缀：x a b 2 * + :=
+四元式：
+1  (*, b, 2, t1)
+2  (+, a, t1, t2)
+3  (:=, t2, _, x)
+三元式：
+1  (*, b, 2)
+2  (+, a, (1))
+3  (:=, (2), x)</code></pre>
+<p>从语义动作看，E→E₁+T 时先完成 E₁、T（得到 place），再 E.place=newtemp() 并发射加法四元式。LL 版可把 <code>{输出 +}</code> 放在 <code>E′→+ T {输出 +} E′</code> 的 T 之后，反映左结合的累积顺序。</p>
+<h3 id="ch8-topic-37">布尔表达式的两种翻译与地址回填</h3>
+<p>若需要实际布尔值，可用运算指令求值，或先按短路分支计算、在两个出口赋 1/0 后汇合。控制语句中的条件通常直接生成跳转。关系 <code>a&lt;b</code> 发射一条条件真跳和一条无条件假跳；布尔变量 x 的真跳可以是 <code>(jnz,x,_,目标)</code>。对于 <code>P or Q</code>，P 为假才算 Q；<code>P and Q</code>，P 为真才算 Q；<code>not P</code> 交换真、假目标。</p>
+<p>课件先讲两遍方案：先自底向上生成 E.code，后自顶向下传入 true/false 出口并确定标号。单遍法则<strong>先发射待定跳转、地址可知时回填</strong>。E.truelist、E.falselist 收集的是待填四元式的<strong>编号列表</strong>，M→ε 记 M.quad=nextquad。makelist(i) 建单元素表，merge 合并列表，backpatch(P,t) 将 P 中所有指令的目标字段置 t。</p>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table><thead><tr><th scope="col">产生式</th><th scope="col">首先回填</th><th scope="col">结果真链</th><th scope="col">结果假链</th></tr></thead><tbody><tr><td>E→E₁ or M E₂</td><td>E₁ 假链→M.quad</td><td>合并 E₁ 真、E₂ 真</td><td>E₂ 假</td></tr><tr><td>E→E₁ and M E₂</td><td>E₁ 真链→M.quad</td><td>E₂ 真</td><td>合并 E₁ 假、E₂ 假</td></tr><tr><td>E→not E₁</td><td>无</td><td>E₁ 假</td><td>E₁ 真</td></tr><tr><td>E→(E₁)</td><td>无</td><td>E₁ 真</td><td>E₁ 假</td></tr><tr><td>E→a relop b</td><td>无</td><td>本条条件跳编号</td><td>随后无条件跳编号</td></tr></tbody></table></div>
+<div class="example"><strong>例题 · 解出 a&lt;b or c&lt;d and e&lt;f 的真链与假链</strong></div>
+<p>按 <code>a&lt;b or (c&lt;d and e&lt;f)</code> 分组，三个比较依次发出 100–105。先处理 and，将 102（c&lt;d 的真出口）回填 104，所得真链 {104}、假链 {103,105}。再处理 or，将 101（a&lt;b 的假出口）回填 102，所得总真链 {100,104}、总假链 {103,105}。</p>
+<pre><code>100 (j&lt;, a, b, 待填)   101 (j, _, _, 102)
+102 (j&lt;, c, d, 104)    103 (j, _, _, 待填)
+104 (j&lt;, e, f, 待填)   105 (j, _, _, 待填)</code></pre>
+<h3 id="ch8-topic-38">if、while 和语句链的翻译</h3>
+<p>S.nextlist 保存「应跳到 S 后继」的待填跳转，M 记录入口，N→ε 发射一条待填的无条件跳并保存其编号。顺序语句 <code>L→L₁ ; M S</code> 把 L₁.nextlist 回填到 M.quad，L.nextlist 取 S.nextlist。</p>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table><thead><tr><th scope="col">语句</th><th scope="col">真、假与出口的去向</th></tr></thead><tbody><tr><td>if E then M S₁</td><td>真→S₁ 入口；S.nextlist=merge(E 假链,S₁.nextlist)</td></tr><tr><td>if E then M₁ S₁ N else M₂ S₂</td><td>真→M₁，假→M₂；S.nextlist 合并 S₁.nextlist、N.nextlist、S₂.nextlist。N 跳过 else</td></tr><tr><td>while M₁ E do M₂ S₁</td><td>真→M₂，假链为循环出口；S₁.nextlist 回填到 M₁；循环体自然落下处发出 j→M₁，回到条件</td></tr><tr><td>begin L end</td><td>继承 L.nextlist</td></tr><tr><td>赋值</td><td>通常自然落到下一条，nextlist 为空</td></tr></tbody></table></div>
+<div class="example"><strong>例题 · 一边嵌套条件，一边检查跳回哪一条</strong></div>
+<p>将 <code>while a&lt;b or c&lt;d and e&lt;f do if c&lt;d then x:=y+z; x:=1</code> 视为 while 后接独立的 <code>x:=1</code>。条件区使用上例 100–105，真链回填 106（进循环体），假链回填 111（离开循环）。内层 if 的假出口和完成 then 后的普通流都回到 100。</p>
+<pre><code>100 (j&lt;,a,b,106)     101 (j,_,_,102)
+102 (j&lt;,c,d,104)     103 (j,_,_,111)
+104 (j&lt;,e,f,106)     105 (j,_,_,111)
+106 (j&lt;,c,d,108)     107 (j,_,_,100)
+108 (+,y,z,t1)       109 (:=,t1,_,x)
+110 (j,_,_,100)      111 (:=,1,_,x)</code></pre>
+<p>验证四条执行路径：a&lt;b 真跳过右边两个比较；c&lt;d 假跳过 e&lt;f；内层 if 假直接回到外层条件；循环退出后才执行 111。可在草稿上给每条跳转画箭头检查。</p>
+<details class="quiz" id="quiz-8"><summary>自测 · 从 1 开始生成 <code>if a&lt;b then x:=1 else x:=2</code>，写出跳转和赋值。</summary><div class="answer"><p>1 <code>(j&lt;,a,b,3)</code>，2 <code>(j,_,_,5)</code>，3 <code>(:=,1,_,x)</code>，4 <code>(j,_,_,6)</code>，5 <code>(:=,2,_,x)</code>。6 表示后继语句的首条，或在题设下作为出口标签。漏写第 4 条会让 then 结束后继续执行 else。</p></div></details></section>
+<section class="chapter" id="ch9" aria-labelledby="ch9-title"><header class="chapter-head"><h2 id="ch9-title">第 9 章 · 运行阶段存储组织与分配</h2><label class="chapter-complete"><input type="checkbox" value="ch9" aria-label="标记第 9 章为已学完"> 已学完</label></header>
+<p class="source">第9章 运行阶段存储组织与分配.pdf · pp. 6–20 分配方案和活动记录；21–32 作用域、数组、对齐、参数；33–40 静态链、display、堆</p>
+<h3 id="ch9-topic-39">编译期能确定什么，运行期才知道什么</h3>
+<p>编译期可以决定一个局部量占几个字节、相对其活动记录基址偏移多少；递归调用产生几份实例及这些记录的绝对地址，要等程序运行。运行时典型区域包括代码区、全局和静态数据区、栈、堆及寄存器。</p>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table><thead><tr><th scope="col">方式</th><th scope="col">何时分配与回收</th><th scope="col">典型情形</th></tr></thead><tbody><tr><td>静态分配</td><td>编译或装载阶段确定地址，执行期间保持</td><td>全局变量、静态局部。每过程仅固定一份局部区时无法给递归调用各发一份</td></tr><tr><td>栈式动态分配</td><td>进入过程压栈，返回后按 LIFO 释放</td><td>局部变量、形参、返回地址。不同调用各有自己的活动记录</td></tr><tr><td>堆式动态分配</td><td>运行中按请求分配，生命周期可跨调用</td><td>链表节点、逃逸对象。由程序显式释放或由运行环境管理</td></tr></tbody></table></div>
+<p>活动记录是一<strong>次</strong>过程调用的存储块。课件按布局列出动态链、返回地址、静态链（或 display）、参数区、局部量、信息向量和临时变量等，实际 ABI 还可能有保存寄存器、返回值、对齐填充。调用时传参数、保存返回位置并建立新帧；返回时恢复调用者帧、传回结果并转到返回地址。帧指针可用来访问固定偏移，栈顶可随临时数据变化。</p>
+<h3 id="ch9-topic-40">静态链、动态链和 display</h3>
+<ul><li><strong>静态层次</strong>根据源码嵌套确定。主程序记第 0 层。<strong>动态链</strong>指向调用者活动记录，依据调用顺序。<strong>静态链</strong>指向直接词法外层过程的当前活动记录，依据定义位置。</li><li>从层 ℓ 使用声明在层 k 的量，静态链走 ℓ−k 次，再加变量的相对偏移。新调用的是层 n 的过程时，其静态链应指向该过程的词法父层 n−1 的活动记录；同层互调时通常不会指向调用者本身。</li><li><strong>display（嵌套层次显示表）</strong>用层号索引相应词法层的活动记录。访问为 display[k]+offset，代价是调用与返回时要保存、更新、恢复相应的表项，或为新帧构造其 display。</li></ul>
+<div class="example"><strong>例题 · 用课件的嵌套关系判断两条链</strong></div>
+<p>主程序 main 下定义 P 与 t，P 内定义 q。调用顺序 <code>main→t→P→q</code>。P 的动态链到 t，静态链到 main。q 的两条链都到本次 P。q 引用 main 的 e，沿静态链 q→P→main，加 e 的偏移。若 q 调 P 产生 P 第二次活动，P₂ 的动态链到 q，静态链仍到 main；P₁ 与 P₂ 各自保存 f。</p>
+<h3 id="ch9-topic-41">数组信息向量、地址计算、边界对齐</h3>
+<p>动态数组常在活动记录中留一个属性字或<strong>描述符／信息向量</strong>，记录首地址、维数、上下界、长度、元素类型等。令第 k 维上下界为 Lₖ,Uₖ，长度 Dₖ=Uₖ−Lₖ+1，元素字节宽 W。行优先下</p>
+<pre><code>addr(A[i,j]) = base + W × ((i−L₁)×D₂ + (j−L₂))
+addr(A[i₁,…,iₙ]) = base + W × Σₖ (iₖ−Lₖ)·∏ⱼ₌ₖ₊₁ⁿ Dⱼ</code></pre>
+<p>空乘积取 1。课件公式以元素单元计时 W=1。列优先二维则把步长换为 <code>(j−L₂)×D₁ + (i−L₁)</code>。固定的下界、维长允许把下界贡献预先折成 Conspart，其余随下标取值为 Varpart。多块存储用行指针表，每行可分开分配。记录字段一般顺序放置并按类型要求填充。</p>
+<div class="example"><strong>例题 · 同时考数组与对齐</strong></div>
+<p>A[1..3,−2..2] 按行优先，元素 4 字节，A[1,−2] 地址为 1000。A[3,1] 的元素偏移是 (3−1)×5+(1−(−2))=13，故地址为 1052。对 <code>char a; int b; char c</code>，若 char、int 大小和对齐分别为 1、4，偏移依次为 0、4、8，尾部补到 12 字节。放置字段时先把当前偏移向上取到其对齐倍数，再加大小。若题目规定紧凑记录或其他对齐方式，依据题设改算。</p>
+<h3 id="ch9-topic-42">参数传递和临时单元</h3>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table><thead><tr><th scope="col">方式</th><th scope="col">进入时给形参什么</th><th scope="col">对实参的影响</th></tr></thead><tbody><tr><td>传值</td><td>实参求值后复制到本地</td><td>给形参赋值不会给实参写回；若值本身是引用，引用指向的对象可被改动</td></tr><tr><td>传地址（引用）</td><td>实参所在位置的地址</td><td>读写形参就是读写该位置，可能出现两个名字别名</td></tr><tr><td>传结果</td><td>本地结果单元与写回位置</td><td>调用期间改本地，返回才复制给实参；纯 out 形参在赋值前通常不可读</td></tr><tr><td>传值-结果</td><td>进入复制实参值，退出写回指定位置</td><td>内外在调用期间用各自的值，别名时可能受写回次序影响</td></tr><tr><td>传名</td><td>保存计算实参值或地址的 thunk，在形参被用到时重新求值</td><td>实参若是 A[j] 且 j 改变，每次可引用不同元素</td></tr></tbody></table></div>
+<div class="example"><strong>例题 · 课件的传名与引用区别</strong></div>
+<p>初值 j=2，调用 <code>R(B[j*2],j)</code>。R 依次执行 <code>I:=2; X:=5; I:=3; X:=I-1</code>。传名时第一次写 B[4]=5，第二次写 B[6]=2；传地址在入口固定 X 指向 B[4]，两次都写 B[4]，末值 2。两种情况下 j 最终为 3。</p>
+<p>临时单元可以在活跃区间不重叠时复用。例 <code>t1=a+b; t2=t1*c; t3=d+e; x=t2+t3</code>，t1 的最后使用发生在第 2 句，t3 从第 3 句起可复用 t1 的位置；t2 在第 4 句仍需使用，不能与 t3 同时复用一个单元。</p>
+<details class="quiz" id="quiz-9"><summary>自测 · main 中嵌套 A、B，A 中又嵌套 C。B 调 A、A 调 C。C 可经静态链看到 B 的局部变量吗？</summary><div class="answer"><p>C 的静态链是 C→A→main，B 不在其词法作用域中。动态链会经过调用链上的 B，但按词法作用域不能因此使用 B 的局部量。</p></div></details></section>
+<section class="chapter" id="ch10" aria-labelledby="ch10-title"><header class="chapter-head"><h2 id="ch10-title">第 10 章 · 符号表</h2><label class="chapter-complete"><input type="checkbox" value="ch10" aria-label="标记第 10 章为已学完"> 已学完</label></header>
+<p class="source">第10.11.12章 符号表 优化 目标代码生成.pdf · pp. 3–22 用途、结构与 Pascal 栈式符号表</p>
+<h3 id="ch10-topic-43">谁在查表，表里放什么</h3>
+<p>符号表记录名字和它所指实体的信息，用于语义检查及生成代码。词法阶段可以先驻留名字，语义阶段再建立声明条目。解析 <code>f(x)</code> 时查 f 的种属、形参列表和返回类型；生成指令时再取入口地址或可重定位的符号。运行时的调试信息或数组描述符可以保留所需的部分信息。</p>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table><thead><tr><th scope="col">对象</th><th scope="col">常见字段</th></tr></thead><tbody><tr><td>变量 / 常量</td><td>名字、种属、基本类型、层次、相对或绝对地址、常量值、声明/引用行</td></tr><tr><td>数组 / 记录</td><td>元素或字段类型、维度上下界、首地址、信息向量或字段表指针</td></tr><tr><td>过程 / 函数</td><td>静态层次、入口、参数个数、顺序、类型和传递方式、返回类型</td></tr></tbody></table></div>
+<p>表记录通常统一为名字栏与信息栏，复杂或变长内容可放旁表，用指针或序号引用。按种属也可以分表。基本操作是查找、插入、访问条目属性、更新及退层删除。</p>
+<h3 id="ch10-topic-44">结构与栈式作用域</h3>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table><thead><tr><th scope="col">表示</th><th scope="col">查找与插入特点</th><th scope="col">使用时注意</th></tr></thead><tbody><tr><td>无序线性表</td><td>查找 O(n)，追加快</td><td>删除可按范围标记或回退栈顶</td></tr><tr><td>有序表</td><td>数组可折半查 O(log n)，插入可能移动多个条目</td><td>树可避免整体搬移，普通搜索树可能退化</td></tr><tr><td>散列表 / 桶</td><td>装载率合适时查询插入期望 O(1)</td><td>有冲突，须用链地址或探测处理</td></tr><tr><td>栈式作用域</td><td>进入块压一张子表，退出弹出</td><td>每张子表可另用哈希等实现，找最近可见名字</td></tr></tbody></table></div>
+<p>声明时通常只在当前层查重；引用时从最内一层向外逐层查找，首先命中的条目即绑定目标。对于 Pascal 的最近嵌套作用域，内层同名遮蔽外层。从作用域退出要恢复外层能见度。课程的「栈式符号表／查表层次指针」服务于编译；第 9 章的「运行栈／display」服务于实际调用帧访问。</p>
+<div class="example"><strong>例题 · 写出三处 x 各绑定到哪里</strong></div>
+<p>main 声明 <code>x:integer</code>，P 内声明 <code>x:real</code>，P 内 Q 有 <code>y:real</code>。在 Q 读 x 查 Q→P，得到 real；P 退出后在 main 读 x 得 integer；若 Q 中另声明 <code>x:char</code>，再在 Q 读 x 得 char。重复声明两个 x 在同一子表时通常报错，允许重载的语言则用对应签名规则判定。</p>
+<details class="quiz" id="quiz-10"><summary>自测 · 同一个递归过程有两次活动，编译期需为每一次调用复制符号表吗？</summary><div class="answer"><p>两次活动共享编译时确定的声明、类型和相对偏移，运行时有不同的活动记录和局部值。</p></div></details></section>
+<section class="chapter" id="ch11" aria-labelledby="ch11-title"><header class="chapter-head"><h2 id="ch11-title">第 11 章 · 代码优化</h2><label class="chapter-complete"><input type="checkbox" value="ch11" aria-label="标记第 11 章为已学完"> 已学完</label></header>
+<p class="source">第10.11.12章 符号表 优化 目标代码生成.pdf · pp. 27–31 目的与分类；32–40 基本块、DAG；41–47 循环优化与习题</p>
+<h3 id="ch11-topic-45">优化前提与分类</h3>
+<p>优化以保持程序可观察行为为前提，目标可以是更少指令、内存访问或空间。课件归纳等价、有效、合算三个原则。机器无关优化包括局部／基本块优化、循环优化和全局优化；机器相关优化包括寄存器分配、并行调度与窥孔优化。不能只见表达式长得一样就合并，要检查操作数是否被改过、读写是否有副作用、是否可能因重排而报错。</p>
+<h3 id="ch11-topic-46">基本块、控制流图与入口算法</h3>
+<p>基本块是单入口、除末尾外无控制转移的最大顺序指令段。按课件做题时，标记第一句、各跳转目标、各条件跳转的下一句。由每个入口开始，止于下一入口之前、转移指令（含本条）或停机指令（含本条）。无条件转移或停机后若没有别的路径跳入，接下来的死段可删。有些教材另外先把无条件跳转后的指令标作入口，最后用图上可达性删除两种做法都能识别的不可达块。</p>
+<ul><li>末句无条件跳转，连到目标块；条件跳转，连目标和可顺落的后继；没有跳转，连下一块；halt/return 连出口。只有从入口可达的块才会执行。</li><li>循环题可找回边。若 h 支配 n（从入口到 n 的路径都经过 h），n→h 是回边，h 是自然循环入口。先把循环外流入 h 的路径集中到前置结点，再放可外提的代码。</li></ul>
+<div class="example"><strong>例题 · 按课件的求余循环划块</strong></div>
+<pre><code>1 read X           2 read Y
+3 R:=X mod Y      4 if R=0 goto 8
+5 X:=Y            6 Y:=R          7 goto 3
+8 write Y         9 halt</code></pre>
+<p>入口 1、3、5、8。B₁=[1,2]、B₂=[3,4]、B₃=[5,7]、B₄=[8,9]。边为 B₁→B₂、B₂（真）→B₄、B₂（假）→B₃、B₃→B₂。回边是 B₃→B₂，循环体为 B₂、B₃。</p>
+<h3 id="ch11-topic-47">基本块 DAG：用结点表示值</h3>
+<p>初值用叶子，如 a₀、b₀；相同常数可复用叶子。对于 x:=y op z，查 y、z <strong>当前</strong>对应的结点；若同操作和同顺序子结点已有内部结点就复用，否则建新点。对可交换操作可在语义允许时用统一的操作数顺序。将 x 标签从旧点移到新点；旧点仍可能被其他结点使用。x:=y 直接把 x 加到 y 的值结点。重写时从出口活跃的值和必保留的副作用出发，按依赖顺序输出，并为必要的多名同值写复制。</p>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table><thead><tr><th scope="col">优化</th><th scope="col">例子</th><th scope="col">前提</th></tr></thead><tbody><tr><td>常量折叠／合并</td><td>t:=2*3→t:=6</td><td>编译期按目标语言语义计算</td></tr><tr><td>常量传播</td><td>a:=5; b:=a+1→b:=5+1</td><td>a 到该点的值确定</td></tr><tr><td>复写（复制）传播</td><td>t:=x; y:=t+1→y:=x+1</td><td>x 的相关定义在此期间未被覆盖</td></tr><tr><td>公共子表达式删除</td><td>t1:=a+b; t2:=a+b→t2:=t1</td><td>两个操作数仍是同一对值</td></tr><tr><td>删除死赋值</td><td>t:=a+b 从未使用可删</td><td>t 不活跃且求值无可见副作用</td></tr></tbody></table></div>
+<div class="example"><strong>例题 · 变量重定义时别把旧值和新值合并</strong></div>
+<p><code>t1:=a+b; t2:=a+b; a:=a+1; t3:=a+b; x:=t2+t3</code>。t1、t2 共用 <code>+(a₀,b₀)</code>；重定义 a 后的 t3 是 <code>+(a₁,b₀)</code>，不能与旧点合并。若块出口只有 x 活跃，且 a 已按新值参与了 t3，保留对 a₁ 的计算即可，是否要把 a₁ 写回 a 取决于 a 在出口是否活跃。</p>
+<p>数组读写需考虑别名。若 <code>t1:=A[i]; A[j]:=v; t2:=A[i]</code>，没有证据 i≠j 时不可直接复用 t1。函数调用也可能改变内存中的值。全局优化常透过控制流图传播信息：到达定义通常在汇合处取并，必然可用表达式通常取交，活跃变量逆着控制流传播，用于判断是否要保留赋值与回写。</p>
+<h3 id="ch11-topic-48">循环优化：外提、削弱、归纳变量</h3>
+<ol><li><strong>循环不变计算外提</strong>。运算数在循环内不变，则可考虑挪到前置块。还需核查是否安全执行（例如可能除零、循环可能零次、指令有异常或副作用）、定义与使用是否维持等价。</li><li><strong>强度削弱</strong>。若 i 每轮 i:=i+1，t:=4*i 可改为入循环前一次乘法初始化 t，接下来随 i 每次增加 4，保留对应初值。</li><li><strong>删除归纳变量</strong>。只有固定步长自更新的 i 是基本归纳变量，线性表达式 t=a*i+b 是派生归纳变量。若 i 的其余用途都能由 t 表达，且边界、步长、溢出、退出后值均等价，可删掉 i。</li></ol>
+<div class="example"><strong>例题 · 课件循环作业的一个等价优化</strong></div>
+<p>把 <code>A:=0; i:=1; h1: B:=j+1; C:=B+i; A:=C+A; if i≥100 goto h2; i:=i+1; goto h1; h2: write A</code> 划成 <code>[A:=0,i:=1]</code>、<code>[h1:…条件跳转]</code>、<code>[i:=i+1,goto h1]</code>、<code>[h2:write A]</code>。若 j 在循环中不变，将 B:=j+1 外提。再令 C:=B+1 在首次进入前初始化，每次递增 i 同时做 C:=C+1，循环内直接取 C。若采用数学整数语义、i/C 在出口均无额外用途，可再验证将条件 i≥100 改写为 C≥B+100 后消掉 i。有限位整数、溢出或陷阱规则下需要证明这一改写安全。</p>
+<details class="quiz" id="quiz-11"><summary>自测 · <code>x:=a/b</code> 的 a、b 在循环内均不变，总能外提吗？</summary><div class="answer"><p>要检查循环是否可能零次进入、除零等异常是否会改变发生条件和时机，以及结果是否应写在循环的某些控制路径上。无条件外提可能改变行为。</p></div></details></section>
+<section class="chapter" id="ch12" aria-labelledby="ch12-title"><header class="chapter-head"><h2 id="ch12-title">第 12 章 · 目标代码生成</h2><label class="chapter-complete"><input type="checkbox" value="ch12" aria-label="标记第 12 章为已学完"> 已学完</label></header>
+<p class="source">第10.11.12章 符号表 优化 目标代码生成.pdf · pp. 52–57 输出形式；58–64 累加器代码；65–69 分配与窥孔优化</p>
+<h3 id="ch12-topic-49">代码生成器的输入与输出</h3>
+<p>输入包括 IR、符号表里的类型与位置、机器指令及约束。工作包括指令选择、地址计算、求值顺序、寄存器分配和指令发射。输出可以是可直接执行的绝对机器代码、交给链接器重定位并解析引用的目标模块，或需汇编成机器码的汇编文本。可以从四元式、三元式、树或后缀式驱动生成：前两者按依赖读取操作数，树按合法的子树顺序求值，后缀式可模拟操作数栈。</p>
+<h3 id="ch12-topic-50">四元式到累加器指令</h3>
+<p>课件假想机以 ACC 做运算。<code>LD m</code> 把 m 装入 ACC，<code>ST m</code> 回写，<code>ADD/MULT/SUB/DIV m</code> 做 ACC 与内存操作数的运算，<code>ABS</code> 求绝对值，<code>CHS</code> 改符号。编译时维护描述 ACC 当前保存的值的变量。生成某四元式前用 INACC 让第一个操作数在 ACC。如果 ACC 已有第一个操作数，省 LD；已有第二操作数且运算可交换，可换序；否则必要时 ST 保存仍需的旧结果，再 LD 所需值。减法与除法保持顺序，一元求负只需装好操作数再 CHS。</p>
+<div class="example"><strong>例题 · 课件的 A×((A×B+C)−(C×D))</strong></div>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table><thead><tr><th scope="col">四元式</th><th scope="col">生成的指令</th><th scope="col">执行后 ACC</th></tr></thead><tbody><tr><td>(*,A,B,t1)</td><td>LD A → MULT B</td><td>t1</td></tr><tr><td>(+,t1,C,t2)</td><td>ADD C</td><td>t2</td></tr><tr><td>(*,C,D,t3)</td><td>ST t2 → LD C → MULT D</td><td>t3</td></tr><tr><td>(-,t2,t3,t4)</td><td>ST t3 → LD t2 → SUB t3</td><td>t4</td></tr><tr><td>(*,A,t4,t5)</td><td>MULT A</td><td>t5</td></tr><tr><td>(:=,t5,_,Z)（若要求落地）</td><td>ST Z</td><td>t5</td></tr></tbody></table></div>
+<p>第三条之前保存 t2，因为后面减法还要用。第四条不能把 <code>t2−t3</code> 用 <code>SUB t2</code> 从当前的 t3 开始。最后乘法可交换，ACC 保有 t4，无需额外 LD。</p>
+<h3 id="ch12-topic-51">寄存器分配与窥孔优化</h3>
+<p>寄存器描述符记录寄存器内有哪些当前值；地址描述符记录某值可从哪个寄存器或内存位置取得。分配先看是否已有可用寄存器，其次用空寄存器，满了则考虑溢出（spill）。优先淘汰已死、内存已有效、下一次使用较远的值。块出口按约定回写所有在块外仍需且未同步的值；跨块保留寄存器的方案要使进入相应块的路径约定一致。</p>
+<p>课件的简化成本模型「执行代价=1+访问数据主存次数」下，<code>OP Rj,Ri</code> 代价 1，<code>OP Rj,M</code> 和 <code>OP Rj,*Ri</code> 代价 2，<code>OP Rj,*M</code> 代价 3（后者先从内存读地址，再读数据）。循环中频繁使用值放寄存器的收益较大。</p>
+<p>窥孔优化检查附近少量目标指令。例 <code>ST R0,A; LD R0,A</code> 后一条可省，前提是这次读无可见副作用，且 R0 与相关状态仍等价。跳转 <code>goto L1</code> 且 L1 的首指令直接 <code>goto L2</code>，可将前者目标改为 L2。无意义操作 <code>ADD R,#0</code>、<code>MUL R,#1</code> 在条件码、异常等可观察状态无影响时可删。</p>
+<details class="quiz" id="quiz-12"><summary>自测 · ACC 中保存 b，下一条四元式为 <code>(-,a,b,t)</code>。能否直接发 <code>SUB a</code>？</summary><div class="answer"><p>SUB a 得到 b−a。需要先保证 b 可从内存取用，再 LD a、SUB b。如果是 <code>(+,a,b,t)</code>，则通常可直接 ADD a。</p></div></details></section>
+<section class="chapter" id="review" aria-labelledby="review-title"><header class="chapter-head"><h2 id="review-title">期末手算清单</h2></header>
+<h3 id="review-topic-52">看题目给的是什么</h3>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table><thead><tr><th scope="col">题型</th><th scope="col">先写下的东西</th><th scope="col">交卷前核对</th></tr></thead><tbody><tr><td>文法设计 / 判型</td><td>开始符号、终结符、产生式及递归边界</td><td>证明不会多生成，且目标串都能生成</td></tr><tr><td>推导、分析树、二义性</td><td>标出每步处理的非终结符；二义找两个不同最左推导</td><td>区分同一棵树的最左和最右顺序</td></tr><tr><td>ε-NDFA 确定化与最小化</td><td>ε 闭包初态、集合转移表、含原终态的集合</td><td>检查 ε、死状态、不可达和分组是否稳定</td></tr><tr><td>正规式与自动机互转</td><td>运算优先级或初终态重接；消点时写并、串、星</td><td>用空串、最短接受串和靠近边界的拒绝串测一遍</td></tr><tr><td>LL(1)</td><td>nullable→FIRST→FOLLOW→SELECT→预测表</td><td>FOLLOW 无 ε，栈顶约定一致，归入空表项就报错</td></tr><tr><td>短语、句柄、优先关系</td><td>画语法树并给叶子编号，或先算 FIRSTVT/LASTVT</td><td>短语按具体位置；最左直接短语才是对应树的句柄</td></tr><tr><td>LR 构表与分析</td><td>增广、编号、项目闭包、DFA、ACTION/GOTO</td><td>归约范围按 LR 变体；弹出后的状态查 GOTO；归约不读输入</td></tr><tr><td>短路翻译 / 回填</td><td>先画控制出口，逐条编四元式并记录待填链</td><td>then 需跳过 else，循环体回到条件入口</td></tr><tr><td>存储和符号表</td><td>层号、调用栈、偏移、数组界与元素宽度</td><td>静态链追词法父层，动态链追调用者，内层声明先命中</td></tr><tr><td>基本块、流图和优化</td><td>圈入口、按跳转连边，标每次定义的值</td><td>每条分支都核对，死值、别名、副作用和块出口活跃性</td></tr><tr><td>目标代码生成</td><td>列四元式和每步 ACC/寄存器的值</td><td>非交换运算保持顺序，需要的旧值及时保存</td></tr></tbody></table></div>
+<h3 id="review-topic-53">连做三道综合题</h3>
+<details class="quiz" id="quiz-13"><summary>A · 同一文法对比 LL 与 LR。给定 S→aSb∣ε，写出语言、FIRST/FOLLOW、LL 表和 aabb 的最左推导。它是 LR(0) 吗？</summary><div class="answer"><p>每步加一对 a、b，L={aⁿbⁿ | n≥0}。FIRST(S)={a,ε}，FOLLOW(S)={b,#}。预测表 M[S,a]=aSb，M[S,b]=M[S,#]=ε；最左推导 S⇒aSb⇒aaSbb⇒aabb。增广后 LR(0) 初态同时含 S→·aSb 和 S→·，在 a 列移进/归约冲突，故非 LR(0)。SLR 只在 b、# 归约 ε，初态该冲突消失；继续构表无冲突，可用 SLR。用这个例子练习辨别「无二义」「LL(1)」「LR(0)」三个不同判断。</p></div></details>
+<details class="quiz" id="quiz-14"><summary>B · 翻译、分块与目标指令。假定 y、z、x 为整数，翻译 <code>if y&lt;0 then x:=y+2*3 else x:=z+0</code>，画流图并优化。</summary><div class="answer"><pre><code>1 (j&lt;,y,0,3)    2 (j,_,_,7)
+3 (*,2,3,t1)    4 (+,y,t1,t2)    5 (:=,t2,_,x)    6 (j,_,_,9)
+7 (+,z,0,t3)    8 (:=,t3,_,x)
+9 后继</code></pre>
+<p>若按显式跳转指令划分，入口为 1、2、3、7、9。1 直接跳 3 或顺落 2；2 跳 7；块 3–6 与块 7–8 都进 9。做常量折叠 <code>2*3→6</code>，根据整数语义做 <code>z+0→z</code>，然后再删多余临时量。若目标机支持常数寻址，then 分支用 LD y、ADD #6、ST x；else 用 LD z、ST x。无立即寻址时，把 6 读自常量区。条件与跳转指令根据目标机定义选择。</p></div></details>
+<details class="quiz" id="quiz-15"><summary>C · 定位一对同名量。main 定义整数 u，P 内定义实数 u 与 q，main 还定义过程 t。调用 main→t→P→q。q 访问 u 时查哪个声明、运行时走哪条链？</summary><div class="answer"><p>按最近嵌套作用域绑定到 P 中实数 u。编译期找 q、P 的符号表；运行期沿 q 的静态链一次到 P 的活动记录，再加 u 的偏移。P 的动态链是 t，静态链是 main。本题同一名字的类型取决于作用域，变量绝对地址取决于本次调用。</p></div></details>
+<h3 id="review-topic-54">易混概念回查</h3>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table><thead><tr><th scope="col">容易混的概念</th><th scope="col">一句话分辨</th></tr></thead><tbody><tr><td>阶段 / 趟</td><td>处理的功能 / 对某种表示完整扫描的次数</td></tr><tr><td>Token / 词素 / 模式</td><td>类别与属性 / 某次字符片段 / 这一类的描述规则</td></tr><tr><td>空串 / 空集 / 结束符</td><td>长度零的串 / 没有元素的集合 / 分析过程的输入边界标记</td></tr><tr><td>句型 / 句子 / 活前缀</td><td>从 S 可推的串 / 全终结符句型 / 尚未超过句柄右端的可行栈前缀</td></tr><tr><td>FIRST / FIRSTVT / FOLLOW</td><td>可推串的起始终结符 / 算符优先表用的首终结符集合 / 能紧跟当前非终结符的输入符</td></tr><tr><td>语法树 / AST / DAG</td><td>保留文法层次 / 保留语义结构 / 可合并相同值结点</td></tr><tr><td>栈式符号表 / 运行栈</td><td>编译时做作用域管理 / 运行时做活动记录管理</td></tr><tr><td>回填链 / 跳转目标</td><td>还没写目标的指令编号集合 / 这些指令最终应去的位置</td></tr><tr><td>变量名 / 当前值 / 活跃性</td><td>标识实体 / 该点的最新定义 / 未来是否可能读到这个值</td></tr></tbody></table></div></section>
+<section class="chapter" id="sources" aria-labelledby="sources-title"><header class="chapter-head"><h2 id="sources-title">课件索引</h2></header>
+<p>以下页码与各章标题下的讲解对应。课件合并文件的第 24、49 页是后两章的封面。课堂照片只提供了 LL(1) 分析例题，因此练习的排序按课件和手算依赖安排。</p>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table><thead><tr><th scope="col">本册章节</th><th scope="col">PPT 文件夹中的来源</th><th scope="col">页数</th></tr></thead><tbody><tr><td>1</td><td>第1章 引论.pdf</td><td>57</td></tr><tr><td>2</td><td>第2章 形式语言概论.pdf</td><td>84</td></tr><tr><td>3</td><td>第3章 有穷自动机.pdf</td><td>80</td></tr><tr><td>4</td><td>第4章 词法分析.pdf</td><td>29</td></tr><tr><td>5</td><td>第5章 自上而下语法分析.pdf</td><td>53</td></tr><tr><td>6</td><td>第6章 自下而上语法分析.pdf</td><td>23</td></tr><tr><td>7</td><td>第7章 自下而上LR(k)分析方法.pdf</td><td>108</td></tr><tr><td>8</td><td>第8章 语法制导翻译法.pdf</td><td>68</td></tr><tr><td>9</td><td>第9章 运行阶段存储组织与分配.pdf</td><td>42</td></tr><tr><td>10–12</td><td>第10.11.12章 符号表 优化 目标代码生成.pdf</td><td>70</td></tr></tbody></table></div>
+<p>另参考同目录的课后作业记录和 <code>期末.md</code> 中的 LL(1) 课堂照片。PPT 文件夹中的陈火旺《程序设计语言编译原理（第 3 版）》可用于配合课件指定的教材习题复查。</p></section>
+<footer class="foot"><span>第 1–12 章及综合练习</span><a href="#top">返回顶部 ↑</a></footer></main></div><script>
+const llTable = {
+  E: {i:["T","E′"], "(":["T","E′"]},
+  "E′": {"+":["+","T","E′"], ")":[], "#":[]},
+  T: {i:["F","T′"], "(":["F","T′"]},
+  "T′": {"*":["*","F","T′"], "+":[], ")":[], "#":[]},
+  F: {i:["i"], "(":["(","E",")"]}
+};
+const lrActions = [
+  {c:"s3",d:"s4"},
+  {"#":"acc"},
+  {c:"s3",d:"s4"},
+  {c:"s3",d:"s4"},
+  {c:"r3",d:"r3","#":"r3"},
+  {c:"r1",d:"r1","#":"r1"},
+  {c:"r2",d:"r2","#":"r2"}
+];
+const lrGoto = [{S:1,C:2},{},{C:5},{C:6},{},{},{}];
+const lrRules = [null, ["S","CC"], ["C","cC"], ["C","d"]];
+
+function runLL(raw){
+  const input = raw.replace(/\s+/g,"").replace(/#$/,"") + "#";
+  if(!/^[i+*()]*#$/.test(input) || input.length>73){
+    throw Error("请使用 i、+、*、(、) 输入，最多 72 个符号。");
+  }
+  const stack=["#","E"], rows=[];
+  let point=0;
+  for(let step=1; step<=400; step++){
+    const top=stack.at(-1), next=input[point];
+    const row=[step,stack.join(" "),input.slice(point),""];
+    rows.push(row);
+    if(top==="#" && next==="#"){row[3]="接受";break;}
+    if(Object.hasOwn(llTable,top)){
+      const right=llTable[top][next];
+      if(!right){row[3]="报错 · M["+top+","+next+"] 为空";break;}
+      row[3]=top+" → "+(right.join(" ")||"ε");
+      stack.pop();
+      stack.push(...right.slice().reverse());
+    }else{
+      if(top!==next){row[3]="报错 · 期待 "+top+"，读到 "+next;break;}
+      row[3]="匹配 "+next;
+      stack.pop();
+      point++;
+    }
+  }
+  return rows;
+}
+function runLR(raw){
+  const input=raw.replace(/\s+/g,"").replace(/#$/,"")+"#";
+  if(!/^[cd]*#$/.test(input)||input.length>73){
+    throw Error("请使用 c、d 输入，最多 72 个符号。");
+  }
+  const states=[0], symbols=["#"], rows=[];
+  let point=0;
+  for(let step=1; step<=400; step++){
+    const state=states.at(-1), next=input[point], action=lrActions[state][next];
+    const row=[step,states.join(" "),symbols.join(" "),input.slice(point),""];
+    rows.push(row);
+    if(action===undefined){row[4]="报错 · ACTION["+state+","+next+"] 为空";break;}
+    if(action==="acc"){row[4]="接受";break;}
+    if(action[0]==="s"){
+      row[4]=action+" · 移进 "+next;
+      states.push(Number(action.slice(1)));
+      symbols.push(next);
+      point++;
+    }else{
+      const [left,right]=lrRules[Number(action.slice(1))];
+      states.splice(-right.length);
+      symbols.splice(-right.length);
+      const tail=states.at(-1), target=lrGoto[tail][left];
+      states.push(target);
+      symbols.push(left);
+      row[4]=action+" · "+left+" → "+right+"，GOTO["+tail+","+left+"]="+target;
+    }
+  }
+  return rows;
+}
+function mountLab(box){
+  const isLL=box.dataset.lab==="ll";
+  const parse=isLL?runLL:runLR;
+  const field=box.querySelector("input");
+  const tbody=box.querySelector("tbody");
+  const table=box.querySelector(".table-wrap");
+  const status=box.querySelector("output");
+  const next=box.querySelector('[data-action="next"]');
+  const all=box.querySelector('[data-action="all"]');
+  let rows=[],shown=0;
+  function advance(until){
+    for(;shown<Math.min(until,rows.length);shown++){
+      const tr=tbody.insertRow();
+      for(const cell of rows[shown]) tr.insertCell().textContent=cell;
+    }
+    table.hidden=!shown;
+    const done=shown===rows.length;
+    next.disabled=all.disabled=done;
+    status.textContent=shown?"第 "+shown+" / "+rows.length+" 步 · "+rows[shown-1].at(-1):"";
+  }
+  function start(){
+    rows=[];
+    shown=0;
+    tbody.replaceChildren();
+    table.hidden=true;
+    try{
+      rows=parse(field.value);
+      advance(1);
+    }catch(error){
+      status.textContent=error.message;
+      next.disabled=all.disabled=true;
+    }
+  }
+  box.querySelector("form").addEventListener("submit",event=>{event.preventDefault();start();});
+  next.addEventListener("click",()=>advance(shown+1));
+  all.addEventListener("click",()=>advance(rows.length));
+  for(const preset of box.querySelectorAll("[data-value]")){
+    preset.addEventListener("click",()=>{field.value=preset.dataset.value;start();});
+  }
+}
+
+function initPage(){
+  for(const box of document.querySelectorAll("[data-lab]")) mountLab(box);
+  const sections=[...document.querySelectorAll(".chapter")];
+  const nav=new Map([...document.querySelectorAll("#toc a")].map(a=>[a.hash.slice(1),a]));
+  const checks=[...document.querySelectorAll(".chapter-complete input")];
+  const meter=document.querySelector("progress");
+  const counter=document.querySelector("#progress-count");
+  const progressKey="whu-compiler-review-v1";
+  let saved=[];
+  try {
+    const record=JSON.parse(localStorage.getItem(progressKey)||"[]");
+    if(Array.isArray(record)) saved=record;
+  }catch{}
+  function updateProgress(){
+    const completed=checks.filter(box=>box.checked).map(box=>box.value);
+    counter.textContent=completed.length+" / "+checks.length;
+    meter.value=completed.length;
+    for(const box of checks) nav.get(box.value).querySelector(".chapter-done").hidden=!box.checked;
+    try{localStorage.setItem(progressKey,JSON.stringify(completed));}catch{}
+  }
+  for(const box of checks){
+    box.checked=saved.includes(box.value);
+    box.addEventListener("change",updateProgress);
+  }
+  updateProgress();
+
+  let current=null,frame=0;
+  function highlight(){
+    let active=sections[0];
+    for(const section of sections){
+      if(section.getBoundingClientRect().top<=120) active=section;
+      else break;
+    }
+    if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4) active=sections.at(-1);
+    if(active!==current){
+      if(current) nav.get(current.id).removeAttribute("aria-current");
+      nav.get(active.id).setAttribute("aria-current","location");
+      current=active;
+    }
+    frame=0;
+  }
+  window.addEventListener("scroll",()=>{if(!frame) frame=requestAnimationFrame(highlight);},{passive:true});
+  highlight();
+
+  const search=document.querySelector("#quick-search"), results=document.querySelector("#search-results");
+  const list=results.querySelector("ul"), description=results.querySelector("p");
+  const searchIndex=[];
+  for(const section of sections){
+    const title=section.querySelector("h2").textContent;
+    let entry={id:section.id,title,chapter:"",content:""};
+    searchIndex.push(entry);
+    for(const el of section.children){
+      if(el.matches(".chapter-head,[data-lab]")) continue;
+      if(el.matches("h3,h4")){
+        entry={id:el.id,title:el.textContent,chapter:title,content:""};
+        searchIndex.push(entry);
+      }else{
+        entry.content+=" "+el.textContent.replace(/\s+/g," ").trim();
+      }
+    }
+  }
+  function updateSearch(){
+    const query=search.value.toLowerCase().trim();
+    list.replaceChildren();
+    results.hidden=!query;
+    search.setAttribute("aria-expanded",String(Boolean(query)));
+    if(!query)return;
+    const terms=query.split(/\s+/);
+    const matches=searchIndex.map(entry=>{
+      const title=(entry.title+" "+entry.chapter).toLowerCase(), content=entry.content.toLowerCase();
+      const score=terms.reduce((sum, term)=>sum+(title.includes(term)?3:content.includes(term)?1:-999),0);
+      return {entry,score};
+    }).filter(item=>item.score>0).sort((a,b)=>b.score-a.score);
+    description.textContent=matches.length
+      ? "找到 "+matches.length+" 处"+(matches.length>15?"，显示前 15 处":"")
+      : "未找到相关内容。";
+    for(const {entry} of matches.slice(0,15)){
+      const item=document.createElement("li"), link=document.createElement("a"), detail=document.createElement("small");
+      link.href="#"+entry.id;
+      link.textContent=entry.title;
+      const position=entry.content.toLowerCase().indexOf(terms[0]);
+      const start=Math.max(0,position-22);
+      detail.textContent=(entry.chapter?entry.chapter+" · ":"")+(start?"…":"")+entry.content.slice(start,start+86)+(start+86<entry.content.length?"…":"");
+      link.append(detail);
+      item.append(link);
+      list.append(item);
+    }
+  }
+  search.addEventListener("input",updateSearch);
+  search.addEventListener("focus",updateSearch);
+  function closeSearch(){
+    results.hidden=true;
+    search.setAttribute("aria-expanded","false");
+  }
+  search.addEventListener("keydown",event=>{
+    if(event.key==="Escape") closeSearch();
+    if(event.key==="ArrowDown"&&!results.hidden){results.querySelector("a")?.focus();event.preventDefault();}
+    if(event.key==="Enter"&&!results.hidden){const first=results.querySelector("a");if(first){first.click();event.preventDefault();}}
+  });
+  document.addEventListener("click",event=>{if(!event.target.closest(".searchbox")) closeSearch();});
+  results.addEventListener("click",event=>{if(event.target.closest("a"))closeSearch();});
+  results.addEventListener("keydown",event=>{if(event.key==="Escape"){search.focus();closeSearch();}});
+  document.querySelector("#print").addEventListener("click",()=>window.print());
+  let opened=[];
+  window.addEventListener("beforeprint",()=>{
+    opened=[...document.querySelectorAll(".quiz:not([open])")];
+    for(const quiz of opened)quiz.open=true;
+  });
+  window.addEventListener("afterprint",()=>{
+    for(const quiz of opened)quiz.open=false;
+    opened=[];
+  });
+}
+if(typeof document!=="undefined") initPage();
+
+</script></body></html>
