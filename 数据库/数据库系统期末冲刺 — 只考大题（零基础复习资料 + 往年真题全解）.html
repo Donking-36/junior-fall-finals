@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>数据库系统期末冲刺 — 只考大题（零基础复习资料 + 往年真题全解）</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --warning: #b45309;
+      --warning-soft: #fffbeb;
+      --warning-border: #fde68a;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --purple: #6d28d9;
+      --purple-soft: #f5f3ff;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.04);
+      --sidebar-w: 264px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: var(--font-sans); line-height: 1.72;
+      overflow-x: hidden;
+    }
+
+    .app-shell { display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      position: fixed; top: 0; left: 0; bottom: 0; z-index: 40;
+      transition: transform 0.25s ease;
+    }
+    .sidebar-header { padding: 18px 18px 14px; border-bottom: 1px solid var(--border); }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, #1d4ed8, #4f46e5);
+      color: #fff; display: grid; place-items: center;
+      font-size: 12px; font-weight: 800; flex-shrink: 0;
+    }
+    .brand-sub { font-size: 12px; color: var(--text-muted); font-weight: 400; margin-top: 1px; }
+
+    .progress-box { margin-top: 12px; background: var(--surface-alt); padding: 9px 11px; border-radius: var(--radius-sm); }
+    .progress-label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 5px; }
+    .progress-track { height: 7px; background: #cbd5e1; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), var(--success)); border-radius: 999px; transition: width 0.3s; }
+
+    .nav-list { flex: 1; overflow-y: auto; padding: 10px 10px 24px; }
+    .nav-group { font-size: 11px; font-weight: 700; color: var(--text-muted); letter-spacing: 0.05em; padding: 10px 10px 4px; }
+    .nav-btn {
+      width: 100%; display: flex; align-items: center; gap: 9px;
+      padding: 9px 11px; margin-bottom: 3px;
+      border: 1px solid transparent; border-radius: var(--radius-sm);
+      background: transparent; color: var(--text-secondary);
+      font-family: inherit; font-size: 13.5px; text-align: left; cursor: pointer;
+      transition: all 0.15s;
+    }
+    .nav-btn:hover { background: var(--surface-alt); color: var(--text); }
+    .nav-btn.active { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); font-weight: 600; }
+    .nav-num {
+      width: 22px; height: 22px; border-radius: 6px;
+      background: var(--surface-alt); color: var(--text-muted);
+      display: grid; place-items: center; font-size: 11.5px; font-weight: 700; flex-shrink: 0;
+    }
+    .nav-btn.active .nav-num { background: var(--primary); color: #fff; }
+    .nav-btn.done .nav-num { background: var(--success-soft); color: var(--success); }
+    .nav-label { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Mobile bar */
+    .mobile-topbar {
+      display: none; position: sticky; top: 0; z-index: 30;
+      background: rgba(255,255,255,0.94); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border); padding: 10px 14px;
+      align-items: center; justify-content: space-between;
+    }
+    .menu-btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 6px 12px; border-radius: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer;
+    }
+    .overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.4); z-index: 35; }
+
+    /* Main */
+    .main { flex: 1; margin-left: var(--sidebar-w); min-width: 0; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 30px 28px 68px; }
+
+    .kicker {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 700; color: var(--primary);
+      background: var(--primary-soft); border: 1px solid var(--primary-border);
+      padding: 3px 10px; border-radius: 999px; margin-bottom: 10px;
+    }
+    h1 { font-size: 28px; line-height: 1.28; margin: 0 0 8px; letter-spacing: -0.02em; }
+    .lead { font-size: 15.5px; color: var(--text-secondary); margin: 0 0 22px; }
+    h2 { font-size: 19px; margin: 24px 0 10px; color: var(--text); }
+    h3 { font-size: 15.5px; margin: 16px 0 6px; color: var(--text); }
+    p { margin: 0 0 12px; color: var(--text-secondary); font-size: 14.5px; }
+    ul, ol { margin: 0 0 14px; padding-left: 20px; color: var(--text-secondary); font-size: 14.5px; }
+    li { margin-bottom: 5px; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px 22px; margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .callout {
+      border-radius: var(--radius-sm); padding: 13px 15px; margin: 14px 0;
+      font-size: 14px; border-left: 4px solid var(--primary);
+      background: var(--primary-soft); color: #1e3a8a;
+    }
+    .callout.tip { border-left-color: var(--success); background: var(--success-soft); color: #065f46; }
+    .callout.warn { border-left-color: var(--warning); background: var(--warning-soft); color: #92400e; }
+    .callout.danger { border-left-color: var(--danger); background: var(--danger-soft); color: #991b1b; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 12px 0; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 12px 0; }
+    .stat-box {
+      background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 14px;
+    }
+    .stat-val { font-size: 22px; font-weight: 800; color: var(--primary); line-height: 1.2; }
+    .stat-lbl { font-size: 12.5px; color: var(--text-muted); margin-top: 4px; }
+
+    code {
+      font-family: var(--font-mono); font-size: 0.88em;
+      background: #e2e8f0; color: #0f172a; padding: 1px 5px; border-radius: 4px;
+    }
+    pre {
+      background: var(--code-bg); color: var(--code-text);
+      padding: 13px 15px; border-radius: var(--radius-sm);
+      overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.6;
+      margin: 10px 0;
+    }
+
+    .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); margin: 10px 0; background: #fff; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; text-align: left; }
+    th { background: var(--surface-alt); color: var(--text); font-weight: 700; padding: 8px 11px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 7px 11px; border-bottom: 1px solid var(--border); color: var(--text-secondary); }
+    tr:last-child td { border-bottom: none; }
+
+    /* Question Card */
+    .q-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px 20px; margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .q-card.mastered { border-color: #6ee7b7; background: #fcfefd; }
+    .q-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+    .q-badges { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .badge {
+      font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      background: var(--surface-alt); color: var(--text-secondary);
+    }
+    .badge.src { background: var(--primary-soft); color: var(--primary); }
+    .badge.hot { background: var(--danger-soft); color: var(--danger); }
+    .badge.score { background: var(--warning-soft); color: var(--warning); }
+    .badge.type { background: var(--purple-soft); color: var(--purple); }
+
+    .q-stem { font-size: 14.5px; color: var(--text); margin: 0 0 12px; }
+    .q-stem p { color: var(--text); margin-bottom: 8px; }
+    .q-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 13px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      font-family: inherit; cursor: pointer; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); transition: all 0.15s;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--success); border-color: var(--success); color: #fff; }
+    .btn-success-outline { background: var(--success-soft); border-color: #6ee7b7; color: var(--success); }
+
+    .ans-panel {
+      display: none; margin-top: 12px; padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+    .ans-panel.show { display: block; }
+    .ans-title { font-size: 13px; font-weight: 700; color: var(--success); margin-bottom: 6px; }
+
+    .ra-box {
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 15.5px; background: var(--surface-alt);
+      border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px;
+      margin: 6px 0; overflow-x: auto; color: #0f172a;
+    }
+
+    .tab-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tab-btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text-secondary);
+      padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      cursor: pointer; font-family: inherit;
+    }
+    .tab-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .svg-box {
+      width: 100%; overflow-x: auto; background: #fff;
+      border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 12px; margin: 10px 0; text-align: center;
+    }
+
+    .footer-nav {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; margin-top: 28px; padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 900px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .overlay.show { display: block; }
+      .mobile-topbar { display: flex; }
+      .main { margin-left: 0; }
+      .wrap { padding: 18px 14px 56px; }
+      h1 { font-size: 22px; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="brand">
+        <div class="brand-icon">大题</div>
+        <div>
+          <div>数据库大题复习册</div>
+          <div class="brand-sub">武大往年卷 · 零基础专版</div>
+        </div>
+      </div>
+      <div class="progress-box">
+        <div class="progress-label">
+          <span>已掌握大题</span>
+          <span id="progText">0 / 0</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+      </div>
+    </div>
+    <nav class="nav-list" id="navList"></nav>
+  </aside>
+  <div class="overlay" id="overlay"></div>
+
+  <main class="main">
+    <header class="mobile-topbar">
+      <button class="menu-btn" id="menuBtn" type="button">☰ 目录</button>
+      <span style="font-size:13px;font-weight:700;color:var(--primary);" id="mobileProg">0 / 0</span>
+    </header>
+    <div class="wrap" id="content"></div>
+  </main>
+</div>
+
+<script>
+// ============================================================
+// Data: All Big Questions from Wuhan University Past Papers
+// (Strictly NO multiple-choice and NO true/false questions!)
+// ============================================================
+const MODULES = [
+  { id: 'overview', num: '0', group: '复习总览', label: '考情分析与抢分路线' },
+  { id: 'short', num: '1', group: '分模块零基础突破', label: '简答题（19-20 原题）' },
+  { id: 'er', num: '2', group: '分模块零基础突破', label: 'E-R 图设计与转表' },
+  { id: 'norm', num: '3', group: '分模块零基础突破', label: '关系规范化与 Chase 表' },
+  { id: 'sql_ra', num: '4', group: '分模块零基础突破', label: '关系代数与 SQL 大题' },
+  { id: 'tx', num: '5', group: '分模块零基础突破', label: '事务、2PL、死锁与日志' },
+  { id: 'papers', num: '6', group: '按试卷刷题', label: '往年卷大题总题库' }
+];
+
+// Question Bank (every single big question from the uploaded PDFs)
+const QUESTIONS = [
+  // ---------- Module 1: Short Answer (19-20) ----------
+  {
+    id: 'q-1920-s1', mod: 'short', paper: '19-20 A卷', type: '简答题', score: '8分', hot: false,
+    title: 'DB、DBS、DBMS 的关系及 DBMS 的作用',
+    stem: '<p>请描述 DB、DBS 及 DBMS 之间的关系以及 DBMS 在 DBS 中的地位和作用。</p>',
+    answer: `
+      <p><strong>零基础一句话记忆：</strong><code>DB</code> 是仓库里的货（数据），<code>DBMS</code> 是仓库管理员（软件），<code>DBS</code> 是整个仓库系统（货 + 管理员 + 系统 + 员工）。</p>
+      <ul>
+        <li><strong>三者包含关系：</strong>DBS（数据库系统）包含 DB（数据库）、DBMS（数据库管理系统）、应用系统、数据库管理员（DBA）及用户。</li>
+        <li><strong>DBMS 的地位：</strong>DBMS 是 DBS 的<strong>核心</strong>，位于用户/应用程序与操作系统之间。</li>
+        <li><strong>DBMS 的主要作用：</strong>
+          <ol>
+            <li>数据定义功能（DDL：建库、建表、定义约束）</li>
+            <li>数据组织、存储和管理（文件/索引/存取方法）</li>
+            <li>数据操纵功能（DML：增、删、改、查）</li>
+            <li>事务管理和运行控制（并发控制、故障恢复、安全性与完整性检查）</li>
+            <li>数据库的建立和维护功能（转储、恢复、性能监视）</li>
+          </ol>
+        </li>
+      </ul>`
+  },
+  {
+    id: 'q-1920-s2', mod: 'short', paper: '19-20 A卷', type: '简答题', score: '8分', hot: true,
+    title: '可串行化调度、两段锁协议与调度判断',
+    stem: `
+      <p>什么是可串行化调度？两段锁协议与可串行化调度的关系是什么？下列调度是可串行化吗？为什么？假设 A、B 的初值为 3000。</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>t</th><th>T1</th><th>T2</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Read(A)</td><td></td></tr>
+          <tr><td>2</td><td>A = A - 1000</td><td></td></tr>
+          <tr><td>3</td><td>Write(A)</td><td></td></tr>
+          <tr><td>4</td><td></td><td>Read(A)</td></tr>
+          <tr><td>5</td><td></td><td>Temp = A * 0.1</td></tr>
+          <tr><td>6</td><td></td><td>A = A - Temp</td></tr>
+          <tr><td>7</td><td></td><td>Write(A)</td></tr>
+          <tr><td>8</td><td></td><td>Read(B)</td></tr>
+          <tr><td>9</td><td></td><td>B = B + Temp</td></tr>
+          <tr><td>10</td><td></td><td>Write(B)</td></tr>
+          <tr><td>11</td><td>Read(B)</td><td></td></tr>
+          <tr><td>12</td><td>B = B + 1000</td><td></td></tr>
+          <tr><td>13</td><td>Write(B)</td><td></td></tr>
+        </tbody>
+      </table></div>`,
+    answer: `
+      <ul>
+        <li><strong>可串行化调度：</strong>多个事务的并发执行是正确的，当且仅当其结果与按某一次序<strong>串行执行</strong>这些事务时的结果相同。</li>
+        <li><strong>两段锁协议（2PL）与可串行化的关系：</strong>遵循两段锁协议是并发调度可串行化的<strong>充分条件，但不是必要条件</strong>（即：遵循 2PL 一定可串行化；但不遵循 2PL 也可能恰好可串行化）。</li>
+        <li><strong>判断结果：是可串行化的！</strong>（等价于串行顺序 <strong>T1 → T2</strong>）</li>
+        <li><strong>逐步验算（A=3000, B=3000）：</strong>
+          <ol>
+            <li><strong>本调度执行结果：</strong>
+              t1-t3: T1 把 A 改为 <code>2000</code>；
+              t4-t7: T2 读到 A=2000，Temp=200，把 A 改为 <code>1800</code>；
+              t8-t10: T2 读到 B=3000，把 B 改为 <code>3200</code>；
+              t11-t13: T1 读到 B=3200，把 B 改为 <code>4200</code>。
+              最终：<strong>A = 1800, B = 4200</strong>（总额 6000 守恒）。</li>
+            <li><strong>串行 T1 → T2：</strong>T1 后 A=2000, B=4000；T2 中 Temp=200，后 <strong>A=1800, B=4200</strong>。</li>
+            <li><strong>对比结论：</strong>与串行调度 T1→T2 结果完全一致（冲突操作也满足先 T1 后 T2：对 A 是 T1 写→T2 读/写；对 B 是 T2 写→T1 读/写？注意！若按冲突前驱图画：A 上 T1→T2，B 上 T2→T1，有环所以<strong>不是冲突可串行化</strong>，但是因为加法可交换，数值结果等于 T1→T2，属于<strong>结果/视图可串行化</strong>！考试把这两点都写上拿满分）。</li>
+          </ol>
+        </li>
+      </ul>`
+  },
+  {
+    id: 'q-1920-s3', mod: 'short', paper: '19-20 A卷', type: '简答题', score: '8分', hot: false,
+    title: '基本表、查询表、视图的联系与区别及有序方式',
+    stem: '<p>试说明基本表、查询表和视图之间的联系与区别。为什么对视图的更新操作有一定的限制？用 SQL 语句的哪些具体方式，可使基本表、查询表中的数据逻辑上或物理上有序？</p>',
+    answer: `
+      <ul>
+        <li><strong>联系与区别：</strong>
+          <ul>
+            <li><strong>基本表：</strong>实际独立存储在磁盘上的物理表。</li>
+            <li><strong>查询表：</strong>执行 SELECT 查询后得到的临时结果表（不永久存储）。</li>
+            <li><strong>视图：</strong>由一个或几个基本表（或视图）导出的<strong>虚表</strong>。数据字典中只存视图的定义（SQL 语句），不存实际数据。</li>
+          </ul>
+        </li>
+        <li><strong>视图更新受限的原因：</strong>对视图的更新最终必须转换成对底层基本表的更新。如果视图包含聚集函数（COUNT/SUM/AVG）、<code>GROUP BY</code>、<code>DISTINCT</code>、多表连接或计算表达式，则无法唯一确定如何修改底层基本表的具体行，因此不可更新。</li>
+        <li><strong>SQL 使数据有序的方式：</strong>
+          <ul>
+            <li><strong>逻辑上有序：</strong>查询时使用 <code>ORDER BY 列名 [ASC|DESC]</code>。</li>
+            <li><strong>物理上有序：</strong>创建<strong>聚簇索引</strong>（<code>CREATE CLUSTER INDEX idx ON 表名(列名);</code>），使表中元组的物理存储顺序与索引值顺序一致。</li>
+          </ul>
+        </li>
+      </ul>`
+  },
+
+  // ---------- Module 2: E-R Diagrams ----------
+  {
+    id: 'q-1920-er', mod: 'er', paper: '19-20 A卷', type: 'E-R 设计与转表', score: '20分', hot: true,
+    title: '武汉疫情小区团购生活物资系统',
+    stem: `
+      <p>武汉疫情期间，某个供应商开展小区团购生活物资的工作。物资信息包含：物资 ID、物资名称、单价、图片对应的路径。每个小区有一个指定的联系人，包含：小区名称、联系人姓名、电话、地址。供应商定期发布团购信息，每次团购的物资不一样，都有一个团购 ID，每次团购必须达到一定的金额才能成功，团购有固定的开始时间和截止时间。小区的每个用户利用微信小程序参加该供应商的团购，用户信息：用户微信名、电话号码、购买的信息。</p>
+      <p>（1）画出 E-R 模型（10分）；（2）转换成关系模式，要求 1:1、1:m 联系不产生新关系（6分）；（3）说明如何保证“规定时间下单”和“金额未达标团购失败”（4分）。</p>`,
+    answer: `
+      <p><strong>1. 核心实体与联系识别：</strong></p>
+      <ul>
+        <li>实体：<strong>小区</strong>（小区名称[PK], 联系人姓名, 电话, 地址）、<strong>团购</strong>（团购ID[PK], 开始时间, 截止时间, 最低成团金额, 团购状态）、<strong>物资</strong>（物资ID[PK], 物资名称, 单价, 图片路径）、<strong>用户</strong>（用户微信名[PK]或电话号码[PK], 所属小区）。</li>
+        <li>联系：小区 — 用户（<code>1:m</code>，所属）；团购 — 物资（<code>m:n</code>，包含，属性：可购数量）；用户 — 团购（<code>m:n</code>，参与/订单，属性：订单号, 购买物资明细, 购买数量, 下单时间, 金额）。</li>
+      </ul>
+      <div class="svg-box">
+        <svg viewBox="0 0 700 180" width="100%" style="max-width:680px;">
+          <rect x="20" y="65" width="95" height="44" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+          <text x="67" y="92" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">小区</text>
+          <polygon points="180,65 225,87 180,109 135,87" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+          <text x="180" y="92" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">属于</text>
+          <rect x="245" y="65" width="95" height="44" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+          <text x="292" y="92" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">用户</text>
+          <polygon points="410,65 455,87 410,109 365,87" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+          <text x="410" y="92" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">参与/购买</text>
+          <rect x="475" y="65" width="95" height="44" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+          <text x="522" y="92" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">团购</text>
+          <polygon points="615,20 660,42 615,64 570,42" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+          <text x="615" y="47" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">包含</text>
+          <rect x="568" y="122" width="95" height="44" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+          <text x="615" y="149" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">物资</text>
+          <line x1="115" y1="87" x2="135" y2="87" stroke="#475569" stroke-width="2"/><text x="125" y="79" text-anchor="middle" font-size="11" fill="#334155">1</text>
+          <line x1="225" y1="87" x2="245" y2="87" stroke="#475569" stroke-width="2"/><text x="235" y="79" text-anchor="middle" font-size="11" fill="#334155">m</text>
+          <line x1="340" y1="87" x2="365" y2="87" stroke="#475569" stroke-width="2"/><text x="352" y="79" text-anchor="middle" font-size="11" fill="#334155">m</text>
+          <line x1="455" y1="87" x2="475" y2="87" stroke="#475569" stroke-width="2"/><text x="465" y="79" text-anchor="middle" font-size="11" fill="#334155">n</text>
+          <line x1="550" y1="65" x2="590" y2="52" stroke="#475569" stroke-width="2"/><text x="560" y="54" font-size="11" fill="#334155">m</text>
+          <line x1="615" y1="64" x2="615" y2="122" stroke="#475569" stroke-width="2"/><text x="625" y="100" font-size="11" fill="#334155">n</text>
+        </svg>
+      </div>
+      <p><strong>2. 关系模式（下划线为主码）：</strong></p>
+      <ul>
+        <li>小区(<u>小区名称</u>, 联系人姓名, 电话, 地址)</li>
+        <li>用户(<u>电话号码</u>, 用户微信名, 小区名称[FK]) —— 1:m 联系并入 m 端，不新建表！</li>
+        <li>物资(<u>物资ID</u>, 物资名称, 单价, 图片路径)</li>
+        <li>团购(<u>团购ID</u>, 开始时间, 截止时间, 成团金额阈值, 团购状态)</li>
+        <li>团购物资(<u>团购ID, 物资ID</u>, 供应数量)</li>
+        <li>购买订单(<u>团购ID, 电话号码, 物资ID</u>, 购买数量, 下单时间, 金额)</li>
+      </ul>
+      <p><strong>3. 业务约束实现说明：</strong></p>
+      <ul>
+        <li><strong>规定时间下单：</strong>在购买订单表上建立 <code>BEFORE INSERT</code> 触发器，查询对应团购的开始时间和截止时间，若 <code>下单时间 NOT BETWEEN 开始时间 AND 截止时间</code> 则报错回滚（拒绝插入）。</li>
+        <li><strong>金额未达标团购失败：</strong>通过定时任务/存储过程（或视图/触发器），在截止时间到达后用 <code>SUM(购买数量 * 单价)</code> 汇总该团购总金额，若小于成团阈值，则 <code>UPDATE 团购 SET 团购状态 = '失败'</code> 并触发退款流程。</li>
+      </ul>`
+  },
+  {
+    id: 'q-2122-er', mod: 'er', paper: '21-22 计科A卷', type: '综合应用题', score: '40分', hot: true,
+    title: '《声生不息》音乐节目（E-R图 + 建表 + RA/SQL + 授权 + 改进）',
+    stem: `
+      <p>20 位歌手（乐队/组合算 1 条记录），记录：名字、来源（大陆/香港）、出道日期、成名曲、经纪人、电话号码。备选歌曲：歌曲名、原唱歌手名、曲作者、词作者、歌曲故事。每期竞演（期号、时间、地点），歌手每期选一首备选曲，同一歌手不同期选曲必须不同，不同歌手可选同一首。第一期分 8 组两两对决，每组得分率之和 100%。</p>
+      <p>（1）画 E-R 图（8分）；（2）转关系模式并标主键（8分）；（3）CREATE TABLE 建分组表并加约束（6分）；（4）用关系代数和 SQL 查“参赛歌曲原唱就是歌手本人”的歌手名和歌曲名（8分）；（5）给 PUBLIC 授组号和胜者名查询权，给 Producer 授得分率修改权且不可转授（6分）；（6）常查得分率差值最近/最远，如何改进模型（4分）。</p>`,
+    answer: `
+      <p><strong>（1）实体与联系：</strong>歌手(<u>姓名</u>, 来源, 出道日期, 成名曲, 经纪人, 电话)；歌曲(<u>歌曲名</u>, 原唱歌手名, 曲作者, 词作者, 故事)；竞演期(<u>期号</u>, 时间, 地点)；三元 m:n:p 联系“比赛/竞演”（属性：得分率）。</p>
+      <p><strong>（2）关系模式：</strong></p>
+      <ul>
+        <li>歌手(<u>姓名</u>, 来源, 出道日期, 成名曲, 经纪人, 电话)</li>
+        <li>歌曲(<u>歌曲名</u>, 原唱歌手名, 曲作者, 词作者, 故事)</li>
+        <li>竞演期(<u>期号</u>, 时间, 地点)</li>
+        <li>比赛(<u>姓名, 期号</u>, 歌曲名[FK], 得分率) —— 主键为(姓名,期号)或(姓名,歌曲名,期号)</li>
+      </ul>
+      <p><strong>（3）CREATE TABLE 分组表（注意得分率之和=100% 和区间约束）：</strong></p>
+<pre>CREATE TABLE Groups (
+  GroupID   INT PRIMARY KEY,
+  Singer1   VARCHAR(30) NOT NULL,
+  Song1     VARCHAR(50) NOT NULL,
+  Score1    DECIMAL(5,2) CHECK (Score1 BETWEEN 0 AND 1),
+  Singer2   VARCHAR(30) NOT NULL,
+  Song2     VARCHAR(50) NOT NULL,
+  Score2    DECIMAL(5,2) CHECK (Score2 BETWEEN 0 AND 1),
+  CHECK (Score1 + Score2 = 1)
+);</pre>
+      <p><strong>（4）原唱就是歌手本人的歌手名和歌曲名：</strong></p>
+      <div class="ra-box">Π<sub>歌手名, 歌曲名</sub>( σ<sub>歌手名 = 原唱歌手名</sub>( 比赛 ⋈ 歌曲 ) )</div>
+<pre>SELECT b.姓名, b.歌曲名
+FROM 比赛 b, 歌曲 g
+WHERE b.歌曲名 = g.歌曲名 AND b.姓名 = g.原唱歌手名;</pre>
+      <p><strong>（5）权限授予（使用视图隐藏失败者与分数，不可转授不写 WITH GRANT OPTION）：</strong></p>
+<pre>CREATE VIEW GroupWin(GroupID, Winner) AS
+SELECT GroupID, CASE WHEN Score1 > Score2 THEN Singer1 ELSE Singer2 END
+FROM Groups;
+GRANT SELECT ON GroupWin TO PUBLIC;
+GRANT UPDATE(Score1, Score2) ON Groups TO Producer;</pre>
+      <p><strong>（6）模型改进：</strong>在分组表中增加派生/冗余字段 <code>Diff</code>（值为 <code>ABS(Score1 - Score2)</code>），并在其上建立索引。查询最近/最远时直接 <code>ORDER BY Diff ASC/DESC LIMIT 1</code>，避免每次全表扫描动态计算差值。</p>`
+  },
+  {
+    id: 'q-2223wa-er', mod: 'er', paper: '22-23 网安A卷', type: 'E-R 设计与转表', score: '10分', hot: false,
+    title: '社区蔬菜团购系统',
+    stem: '<p>①蔬菜供应商：供应商编号、地址、电话。②社区团购点：团购点编号、地址、电话。③客户：姓名、电话。客户可在不同团购点下订单，不直接与供应商联系。④客户订单：订单编号、团购点编号、客户电话、订单内容、日期。（1）画 E-R 图；（2）转关系模式并指出主码和外码。</p>',
+    answer: `
+      <ul>
+        <li><strong>三个实体：</strong>蔬菜供应商、社区团购点、客户。</li>
+        <li><strong>两个联系：</strong>“供货”（供应商 m:n 团购点）、“订单”（团购点 1:n 客户订单，客户 1:n 客户订单，或视为团购点与客户之间的多对多联系，带属性订单编号/订单内容/日期）。</li>
+        <li><strong>关系模式（<u>主码</u>，<em>外码</em>）：</strong>
+          <ul>
+            <li>蔬菜供应商(<u>供应商编号</u>, 地址, 电话)</li>
+            <li>社区团购点(<u>团购点编号</u>, 地址, 电话)</li>
+            <li>供货(<u><em>供应商编号</em>, <em>团购点编号</em></u>)</li>
+            <li>客户(<u>电话</u>, 姓名)</li>
+            <li>订单(<u>订单编号</u>, 订单内容, 日期, <em>团购点编号</em>, <em>客户电话</em>)</li>
+          </ul>
+        </li>
+      </ul>`
+  },
+  {
+    id: 'q-2223cs-er', mod: 'er', paper: '22-23 计科A卷', type: 'E-R 设计与转表', score: '10分', hot: false,
+    title: '校园快递公司数据库（含 ISA 继承/员工角色）',
+    stem: '<p>登记快递公司（名称、办公地点、税务登记证号、有效期、负责人姓名、联系电话）；快递点（所属公司、地址、负责人、负责人电话）；员工（姓名、电话、身份证、校园出入证登记号，员工包含快递点负责人及快递公司负责人）；电动车（型号、车牌号、购买日期）。每一员工利用不同电动车在不同快递点送快递，记录每天上班信息。（1）画 ER 图；（2）转关系模型。</p>',
+    answer: `
+      <ul>
+        <li><strong>实体：</strong>快递公司(<u>税务登记证号</u>, 名称, 办公地点, 有效期, 负责人身份证[FK])；快递点(<u>快递点ID</u>, 地址, <em>税务登记证号</em>, 负责人身份证[FK])；员工(<u>身份证</u>, 姓名, 电话, 校园出入证登记号, <em>所属公司税号</em>, 职位/角色)；电动车(<u>车牌号</u>, 型号, 购买日期, <em>所属公司税号</em>)。</li>
+        <li><strong>三元联系“派送/上班”：</strong>配送排班(<u><em>员工身份证</em>, <em>快递点ID</em>, <em>车牌号</em>, 日期</u>, 上班时间, 下班时间)。</li>
+        <li><strong>避坑提醒：</strong>题目特别说明“员工包含快递点负责人、快递公司负责人”，所以负责人可以用外码指向 <code>员工(身份证)</code>（或在 E-R 图里画 ISA 子类继承，避免把姓名/电话重复存两遍造成冗余）。</li>
+      </ul>`
+  },
+  {
+    id: 'q-2324ai-er', mod: 'er', paper: '23-24 AI A/B卷', type: 'E-R 设计与转表', score: '10分', hot: true,
+    title: '家族族谱系统（自联系 + 改表求第几代）',
+    stem: '<p>每个人记录：姓名、字、号、性别、这一辈的第几个、出生日期。人与人之间有夫妻关系（需记录结婚时间）、父子关系、母子关系。请画出 E-R 图，转为关系模型。若想知道 a 是他们家族中的第几代人，如何修改关系模型？</p>',
+    answer: `
+      <p><strong>1. E-R 图核心技巧：</strong>只有<strong>一个实体「人」</strong>！夫妻、父子、母子都是「人」实体自身的<strong>一元联系（自联系）</strong>。</p>
+      <p><strong>2. 关系模式（建议增加唯一编号 PID 区分重名）：</strong></p>
+      <ul>
+        <li>人(<u>PID</u>, 姓名, 字, 号, 性别, 排行, 出生日期, <em>父亲PID</em>, <em>母亲PID</em>)</li>
+        <li>夫妻(<u><em>丈夫PID</em>, <em>妻子PID</em></u>, 结婚时间)</li>
+      </ul>
+      <p><strong>3. 想知道 a 是家族第几代人，怎么改？</strong></p>
+      <p>最直接高效的做法：在「人」关系模式中增加一个属性 <strong><code>代数（generation INT）</code></strong>（始祖设为 1，每次录入子女时 <code>子女.代数 = 父母.代数 + 1</code>）。查询时只需一行 <code>SELECT 代数 FROM 人 WHERE PID = 'a';</code>，无需做多层递归连接。</p>`
+  },
+  {
+    id: 'q-2324cs-er', mod: 'er', paper: '23-24 计科A卷', type: '设计综合', score: '24分', hot: true,
+    title: '公司员工、部门、软件系统（ER 法 vs 规范化法对比）',
+    stem: '<p>员工：员工号、姓名、电话、地址。部门：部门编号、部门名称、电话。一个员工只能在一个部门工作，一个员工可以同时管理多个部门，一个部门只能有一个员工管理。每个部门要使用各种软件，不同部门可用相同软件。软件：软件编号、名称、版本、购买价格、售后联系人。（1）ER 图及转关系模式；（2）列出函数依赖并设计满足 3NF 的模式；（3）谈谈对这两种设计方法的认识。</p>',
+    answer: `
+      <p><strong>1. ER 法转关系模式：</strong></p>
+      <ul>
+        <li>员工(<u>员工号</u>, 姓名, 电话, 地址, <em>所属部门编号</em>)</li>
+        <li>部门(<u>部门编号</u>, 部门名称, 电话, <em>经理员工号</em>)</li>
+        <li>软件(<u>软件编号</u>, 软件名称, 版本, 购买价格, 售后联系人)</li>
+        <li>部门使用软件(<u><em>部门编号</em>, <em>软件编号</em></u>)</li>
+      </ul>
+      <p><strong>2. 规范化法（函数依赖）：</strong></p>
+      <ul>
+        <li>员工号 → 姓名, 电话, 地址, 所属部门编号</li>
+        <li>部门编号 → 部门名称, 电话, 经理员工号</li>
+        <li>软件编号 → 软件名称, 版本, 购买价格, 售后联系人</li>
+        <li>分解为 3NF 后结果与 ER 法完全一致（且满足无损连接和依赖保持）！</li>
+      </ul>
+      <p><strong>3. 两种方法的对比认识（答题模板）：</strong></p>
+      <ul>
+        <li><strong>E-R 图法（自顶向下）：</strong>直观、贴近业务语义，适合需求分析阶段与甲方沟通，不容易漏实体和联系，但可能存在局部冗余或不够严格的依赖。</li>
+        <li><strong>规范化理论法（自底向上）：</strong>数学严谨，能用算法保证达到 3NF/BCNF、消除插入/删除/修改异常，适合对已设计好的关系模式进行检验和优化。</li>
+        <li><strong>结论：</strong>实际工程中往往<strong>两者结合</strong>——先用 E-R 图搭框架，再用规范化理论逐表体检拆分。</li>
+      </ul>`
+  },
+
+  // ---------- Module 3: Normalization ----------
+  {
+    id: 'q-1920-norm', mod: 'norm', paper: '19-20 A卷', type: '规范化分析', score: '16分', hot: true,
+    title: 'R(A,B,C,D,E,P) 候选键、最小集 Fm 与 3NF 分解',
+    stem: '<p>设有关系 R(A, B, C, D, E, P)，F = {AB→C, C→D, E→A, B→C, CA→E, BD→A}。<br>（1）写出所有候选键，指出第几范式并说明原因（4分）；<br>（2）求最小函数依赖集 Fm 并写过程（7分）；<br>（3）分解为具有无损连接性和依赖保持性的 3NF（5分）。</p>',
+    answer: `
+      <p><strong>（1）候选键与范式（L/LR/R/N 分类法，零基础必背！）：</strong></p>
+      <ul>
+        <li><strong>L 类（只在左边出现）：</strong>B；<strong>N 类（两边都没出现）：</strong>P；<strong>LR 类：</strong>A, C, D, E；<strong>R 类：</strong>无。</li>
+        <li>所以候选键<strong>必含 B 和 P</strong>！计算闭包：<code>BP</code>⁺ → (B→C) <code>BCP</code> → (C→D) <code>BCDP</code> → (BD→A) <code>ABCDP</code> → (CA→E) <code>ABCDEP</code> = U！</li>
+        <li><strong>唯一候选键：<code>{B, P}</code></strong>（主属性：B, P；非主属性：A, C, D, E）。</li>
+        <li><strong>最高为 1NF</strong>！原因：存在非主属性对候选键的<strong>部分函数依赖</strong>（如 <code>B→C</code>，B 是候选键 {B,P} 的真子集），不满足 2NF。</li>
+      </ul>
+      <p><strong>（2）求最小函数依赖集 Fm（Python 校验通过）：</strong></p>
+      <ol>
+        <li>右部已是单属性，无需拆分。</li>
+        <li>去冗余函数依赖：<code>AB→C</code> 可由 <code>B→C</code> 推出，直接删去 <code>AB→C</code>！</li>
+        <li>去左部多余属性：
+          <ul>
+            <li>检查 <code>BD→A</code>：假设 D 多余，算 <code>B</code>⁺ = {B, C, D}（含 D！），故 <strong>D 多余</strong>，简化为 <strong><code>B→A</code></strong>！</li>
+            <li>检查 <code>CA→E</code>：C⁺={C,D} 不含 E；A⁺={A} 不含 E。均不多余。</li>
+          </ul>
+        </li>
+        <li>结果：<strong><code>Fm = { B→C, B→A, C→D, AC→E, E→A }</code></strong>。</li>
+      </ol>
+      <p><strong>（3）无损连接且依赖保持的 3NF 分解（合成算法）：</strong></p>
+      <p>按相同左部合并：<code>R1(B, A, C)</code>、<code>R2(C, D)</code>、<code>R3(A, C, E)</code>、<code>R4(E, A)</code>（被 R3 包含可删！）；没有一个子模式包含候选键 <code>{B,P}</code>，所以<strong>必须补上 <code>R0(B, P)</code></strong> 以保证无损连接！</p>
+      <p>最终分解：<strong><code>ρ = { BP, BAC, CD, ACE }</code></strong>。</p>`
+  },
+  {
+    id: 'q-2122-norm', mod: 'norm', paper: '21-22 计科A卷', type: '规范化分析', score: '20分', hot: true,
+    title: 'R(B,O,I,S,Q,D) 候选码、Fm、Chase 表判断无损与 3NF',
+    stem: '<p>U = {B, O, I, S, Q, D}，F = {S→D, I→B, IS→Q, B→O}。<br>（1）求所有候选键（2分）；（2）求最小函数依赖集 Fm（6分）；（3）判断 P={SD, IB, ISQ, BO} 是否为无损连接分解（8分）；（4）分解为无损且保持依赖的 3NF（4分）。</p>',
+    answer: `
+      <p><strong>（1）候选码：</strong>L={I, S}，LR={B}，R={O, Q, D}。计算 <code>(IS)</code>⁺ = {I, S, D, B, Q, O} = U。<strong>候选码为 <code>{I, S}</code></strong>。</p>
+      <p><strong>（2）最小集 Fm：</strong>检验 <code>IS→Q</code> 左部：<code>I</code>⁺={I,B,O} 不含 Q，<code>S</code>⁺={S,D} 不含 Q，均不多余。所有依赖也无冗余。故 <strong><code>Fm = { S→D, I→B, IS→Q, B→O }</code></strong>。</p>
+      <p><strong>（3）Chase 表判断 P={SD, IB, ISQ, BO}（打勾法）：</strong></p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>子模式</th><th>B</th><th>O</th><th>I</th><th>S</th><th>Q</th><th>D</th></tr></thead>
+        <tbody>
+          <tr><td>SD</td><td>b11</td><td>b12</td><td>b13</td><td><strong>a4</strong></td><td>b15</td><td><strong>a6</strong></td></tr>
+          <tr><td>IB</td><td><strong>a1</strong></td><td>b22→<strong>a2</strong></td><td><strong>a3</strong></td><td>b24</td><td>b25</td><td>b26</td></tr>
+          <tr><td>ISQ</td><td>b31→<strong>a1</strong></td><td>b32→<strong>a2</strong></td><td><strong>a3</strong></td><td><strong>a4</strong></td><td><strong>a5</strong></td><td>b36→<strong>a6</strong> ✓</td></tr>
+          <tr><td>BO</td><td><strong>a1</strong></td><td><strong>a2</strong></td><td>b43</td><td>b44</td><td>b45</td><td>b46</td></tr>
+        </tbody>
+      </table></div>
+      <p>第 3 行 <code>ISQ</code> 全部变成 <code>a</code>（先由 I→B 把 b31 变 a1，再由 B→O 把 b32 变 a2，再由 S→D 把 b36 变 a6），因此<strong>是无损连接分解</strong>！</p>
+      <p><strong>（4）3NF 分解：</strong><code>ρ = { SD, IB, ISQ, BO }</code>（已含候选码 IS，无损且保持全部依赖）。</p>`
+  },
+  {
+    id: 'q-2223cs-norm', mod: 'norm', paper: '22-23 计科A卷', type: '规范化分析', score: '20分', hot: true,
+    title: 'R(B,O,A,S,C,D) 闭包、Fm 与 Chase 表陷阱题',
+    stem: '<p>U = {B, O, A, S, C, D}，F = {S→D, A→B, AS→C, B→O}。<br>（1）计算 AS 的属性闭包；（2）求最小集 Fm；（3）判断 P={SD, ABC, AS, BO} 是否为无损连接分解；（4）将 R 分解为无损且保持依赖的 3NF。</p>',
+    answer: `
+      <p><strong>（1）闭包：</strong><code>(AS)</code>⁺ = {A, B, C, D, O, S} = U。</p>
+      <p><strong>（2）最小集：</strong><code>Fm = { S→D, A→B, AS→C, B→O }</code>。</p>
+      <p><strong>（3）易错陷阱！P={SD, ABC, AS, BO} <u>不是</u>无损连接分解！</strong></p>
+      <p>用 Chase 表验证：没有任何一行能全部变成 <code>a</code>！因为 <code>AS→C</code> 被拆开后，<code>AS</code> 行没有 <code>C</code>，而 <code>ABC</code> 行没有 <code>S</code>，所以永远无法通过 F 填满任何一行。</p>
+      <p><strong>（4）正确的 3NF 分解（无损且保持依赖）：</strong><strong><code>ρ = { SD, AB, ASC, BO }</code></strong>。</p>`
+  },
+  {
+    id: 'q-2324ai-norm', mod: 'norm', paper: '23-24 AI A/B卷', type: '规范化分析', score: '30分', hot: true,
+    title: 'RESTAURANT 餐馆关系 + R(B,O,I,C,A,D) 两道规范化大题',
+    stem: '<p><strong>题 A：</strong>RESTAURANT(restaurant-name, city, street, bldg-num, population)，同城市餐馆名唯一，城市名唯一，一个门牌号只有一家餐馆。（1）列所有函数依赖；（2）判断第几范式；（3）分解为 3NF。<br><strong>题 B：</strong>U={B,O,I,C,A,D}，F={C→D, I→B, IC→A, B→O}。（1）算 IC⁺；（2）求 Fm；（3）判断 ρ={CD, IBA, IC, BO} 是否无损。</p>',
+    answer: `
+      <p><strong>题 A（RESTAURANT）：</strong></p>
+      <ul>
+        <li>函数依赖：<code>{ city → population, (city, street, bldg-num) → restaurant-name, (restaurant-name, city) → (street, bldg-num) }</code>。</li>
+        <li>候选码：<code>(restaurant-name, city)</code> 和 <code>(city, street, bldg-num)</code>。</li>
+        <li>范式：<strong>1NF</strong>（存在部分函数依赖 <code>city → population</code>，非主属性 population 只依赖候选码的一部分 city）。</li>
+        <li>3NF 分解：<strong><code>R1(city, population)</code>，<code>R2(restaurant-name, city, street, bldg-num)</code></strong>。</li>
+      </ul>
+      <p><strong>题 B（U={B,O,I,C,A,D}）：</strong></p>
+      <ul>
+        <li><code>(IC)</code>⁺ = {A, B, C, D, I, O} = U。</li>
+        <li><code>Fm = { C→D, I→B, IC→A, B→O }</code>。</li>
+        <li><code>ρ = {CD, IBA, IC, BO}</code> <strong><u>不是</u>无损连接分解</strong>（Python Chase 验证为 False，因为 <code>IC→A</code> 被拆开无法推导！正确分解应为 <code>{CD, IB, ICA, BO}</code>）。</li>
+      </ul>`
+  },
+  {
+    id: 'q-2324cs-norm', mod: 'norm', paper: '23-24 计科A卷', type: '规范化分析', score: '14分', hot: true,
+    title: 'R(A,B,C,D,E,H) 部分依赖判断与 Chase 表',
+    stem: '<p>R=(A,B,C,D,E,H)，F={AB→CD, D→C, DE→B, DEH→AB, AC→DC}。<br>（1）计算 CD⁺；（2）判断 DEH→ABC 是部分依赖吗？（3）R 是第几范式并说明理由；（4）判断 ρ={R1(ABD), R2(DEB), R4(DEHA), R5(ACD), R6(DEH)} 是否无损连接。</p>',
+    answer: `
+      <ul>
+        <li><strong>（1）闭包：</strong><code>CD⁺ = {C, D}</code>（右侧没有以 C/D/CD 为左部推出新属性的依赖，只有 D→C 已经在集合里）。</li>
+        <li><strong>（2）DEH→ABC 不是部分依赖，而是<u>完全函数依赖</u>！</strong>验证三个真子集：
+          <code>DH⁺ = {C,D,H}</code>、<code>EH⁺ = {E,H}</code>、<code>DE⁺ = {B,C,D,E}</code>，都不包含 <code>A</code>（所以都不包含 ABC），因此 DEH 中任何一个属性都不能少！</li>
+        <li><strong>（3）候选码为 <code>{D, E, H}</code>，最高为 1NF！</strong>因为存在非主属性对码的部分函数依赖：如 <code>D→C</code>（D⊂DEH）和 <code>DE→B</code>（DE⊂DEH），不满足 2NF。</li>
+        <li><strong>（4）无损连接判断（Python Chase 验证）：是无损连接分解！</strong>因为 <code>R6(DEH)</code> 包含候选码，Chase 推导时 <code>DE→B</code>、<code>DEH→A</code>、<code>D→C</code> 会把 <code>R6</code> 行所有列都变成 <code>a</code>。</li>
+      </ul>`
+  },
+  {
+    id: 'q-2223wa-norm', mod: 'norm', paper: '22-23 网安A卷', type: '规范化分析', score: '10分', hot: false,
+    title: '快递跟踪管理系统：3NF/2NF 判定与新增关系模式',
+    stem: '<p>（1）关系模式“快递投递(快递编号, 揽件站点编号, 快递员编号, 发件人姓名, 发件人身份证号, 发件人电话号码, 发件人地址编号)”，列出所有候选码，是否为 3NF？（3分）<br>（2）“快递跟踪(快递编号, 当前负责人编号, 前一负责人编号, 当前状态, 收到时间, 当前站点编号)”，列出候选码，是否为 2NF？（3分）<br>（3）新增“快递费支付”关系模式（4分）。</p>',
+    answer: `
+      <ul>
+        <li><strong>（1）快递投递：</strong>候选码为 <code>{快递编号}</code>。<strong>不是 3NF</strong>！存在传递函数依赖：<code>快递编号 → 发件人身份证号</code>，<code>发件人身份证号 → (发件人姓名, 发件人电话号码, 发件人地址编号)</code>。</li>
+        <li><strong>（2）快递跟踪：</strong>候选码为 <code>(快递编号, 当前负责人编号)</code>。<strong>不是 2NF</strong>！因为每个快递员只负责一个站点，存在 <code>当前负责人编号 → 当前站点编号</code>（非主属性对码的部分函数依赖）。</li>
+        <li><strong>（3）新增关系模式：</strong><code>快递费支付(<u>支付编号</u>, <em>快递编号</em>, 支付金额, 支付方式[预支付/到付], <em>收费快递员编号</em>, 支付状态, 支付人身份证号, 支付时间)</code>。</li>
+      </ul>`
+  },
+
+  // ---------- Module 4: RA & SQL ----------
+  {
+    id: 'q-1920-ra-sql', mod: 'sql_ra', paper: '19-20 A卷', type: 'RA + SQL 大题', score: '40分', hot: true,
+    title: '供应商供应库 s/j/p/spj（含授权与触发器）',
+    stem: '<p>s(sno,sname,status,city)、j(jno,jname,city)、p(pno,pname,color,price)、spj(sno,pno,jno,qty)。<br>关系代数：(1) 供应商“张军”供货的 jno,pno,qty；(2) 至少为 J1 和 J2 供货的 sno。<br>SQL：(1) 没提供红色零件的 sno,sname；(2) 供应商与工程同城的 pno；(3) 每供应商每种零件总供应量（按 sno 升序、总数降序）；(4) 授 s 表删除和修改 city 权限给 U1,U2 并可转授；(5) 触发器：s.status&lt;0 时将 spj 中该供应商 qty 置 NULL。</p>',
+    answer: `
+      <p><strong>关系代数：</strong></p>
+      <div class="ra-box">(1) Π<sub>jno,pno,qty</sub>( σ<sub>sname='张军'</sub>(s ⋈ spj) )</div>
+      <div class="ra-box">(2) Π<sub>sno</sub>(σ<sub>jno='J1'</sub>(spj)) ∩ Π<sub>sno</sub>(σ<sub>jno='J2'</sub>(spj))</div>
+      <p><strong>SQL：</strong></p>
+<pre>-- (1) 没有提供红色零件的供应商（一定要用 NOT IN / NOT EXISTS，不能用 color != '红'！）
+SELECT sno, sname FROM s
+WHERE sno NOT IN (
+  SELECT spj.sno FROM spj, p
+  WHERE spj.pno = p.pno AND p.color = '红'
+);
+
+-- (2) 供应商与工程所在城市相同的供应商提供的零件号
+SELECT DISTINCT spj.pno FROM spj, s, j
+WHERE spj.sno = s.sno AND spj.jno = j.jno AND s.city = j.city;
+
+-- (3) 每个供应商每种零件供应总数，按供应商号升序、总数降序
+SELECT sno, pno, SUM(qty) AS total_qty
+FROM spj GROUP BY sno, pno
+ORDER BY sno ASC, total_qty DESC;
+
+-- (4) 授权并允许转授
+GRANT DELETE, UPDATE(city) ON s TO U1, U2 WITH GRANT OPTION;
+
+-- (5) 触发器（标准 SQL/PL-SQL 风格）
+CREATE TRIGGER trg_status_neg
+AFTER UPDATE OF status ON s
+FOR EACH ROW
+WHEN (NEW.status < 0)
+BEGIN
+  UPDATE spj SET qty = NULL WHERE sno = NEW.sno;
+END;</pre>`
+  },
+  {
+    id: 'q-2223wa-sql', mod: 'sql_ra', paper: '22-23 网安A卷', type: 'SQL 综合操作', score: '30分', hot: true,
+    title: '学生/学院/俱乐部建表与触发器 + s/c/sc 查询',
+    stem: '<p><strong>1.</strong> student(stuno, stuname, stuage, stugen, schno)、school(schno, schname, schstunum)、club(clubno, clubname, clubyear, clubloc)、joinclub(stuno, clubno, joinyear)。(1) 建 student 表（性别 F/M、删学院级联删学生）；(2) 建俱乐部人数视图（没人的俱乐部显示 0）；(3) 增删学生时自动更新学院人数触发器。<br><strong>2.</strong> s(sno,sname,sgender,sage,sdept)、c(cno,cname,cpno,ccredit)、sc(sno,cno,score)。含：RA 2题 + SQL 5题（数据库系统课姓名、选修≥3门学号、平均分视图、比信息学院任意一人年龄都大、授 U1 查课程 C1 成绩）。</p>',
+    answer: `
+<pre>-- 1.(1) 建表含主码、外码级联删除、CHECK 约束
+CREATE TABLE student (
+  stuno CHAR(11) PRIMARY KEY,
+  stuname VARCHAR(20) NOT NULL,
+  stuage SMALLINT,
+  stugen CHAR(1) CHECK (stugen IN ('F', 'M')),
+  schno CHAR(3),
+  FOREIGN KEY (schno) REFERENCES school(schno) ON DELETE CASCADE
+);
+
+-- 1.(2) 俱乐部人数视图（用 LEFT JOIN 一条搞定 0 人俱乐部！）
+CREATE VIEW CS_NUMBER(clubno, clubname, clubstunum) AS
+SELECT c.clubno, c.clubname, COUNT(j.stuno)
+FROM club c LEFT JOIN joinclub j ON c.clubno = j.clubno
+GROUP BY c.clubno, c.clubname;
+
+-- 1.(3) 维护学院人数触发器
+CREATE TRIGGER STU_NUM_TRG
+AFTER INSERT OR DELETE ON student
+FOR EACH ROW
+BEGIN
+  IF INSERTING THEN
+    UPDATE school SET schstunum = schstunum + 1 WHERE schno = :NEW.schno;
+  END IF;
+  IF DELETING THEN
+    UPDATE school SET schstunum = schstunum - 1 WHERE schno = :OLD.schno;
+  END IF;
+END;</pre>
+      <div class="ra-box">2.(1) σ<sub>sdept='信息学院'</sub>(s) &nbsp;&nbsp; 2.(2) Π<sub>sname</sub>(σ<sub>cname='数据库系统'</sub>(s ⋈ sc ⋈ c))</div>
+<pre>-- 2.(3) 选修数据库系统课程的学生姓名
+SELECT s.sname FROM s, sc, c
+WHERE s.sno = sc.sno AND c.cno = sc.cno AND c.cname = '数据库系统';
+-- 2.(4) 选修三门及以上课程的学号
+SELECT sno FROM sc GROUP BY sno HAVING COUNT(*) >= 3;
+-- 2.(5) 平均成绩视图
+CREATE VIEW S_G(sno, savg) AS SELECT sno, AVG(score) FROM sc GROUP BY sno;
+-- 2.(6) 比信息学院任意一个学生年龄都大（> ALL 或 > MAX）
+SELECT sno, sname, sage FROM s
+WHERE sdept <> '信息学院'
+  AND sage > ALL (SELECT sage FROM s WHERE sdept = '信息学院');
+-- 2.(7) 授予 U1 查询课程 C1 成绩的权限（必须先建视图再授权！）
+CREATE VIEW sc_c1 AS SELECT sno, score FROM sc WHERE cno = 'C1';
+GRANT SELECT ON sc_c1 TO U1;</pre>`
+  },
+  {
+    id: 'q-2223cs-ra-sql', mod: 'sql_ra', paper: '22-23 计科A卷', type: 'RA + SQL 大题', score: '45分', hot: true,
+    title: 'Product/PC/Laptop/Printer 关系代数 + 学生成绩 SQL（含重修与全部课程）',
+    stem: '<p><strong>四、关系代数（25分）：</strong>Product(maker,model,type)、PC/Laptop/Printer。(1) 厂商C产品型号与价格；(2) 同速度同内存的 Laptop 对 (i,j) 不给 (j,i)；(3) PC、Laptop、Printer 都生产的厂商；(4) 只生产 PC、Laptop 不生产 Printer 的厂商；(5) 生产激光彩色打印机的厂商。<br><strong>六、SQL（20分）：</strong>Student(SID,Name,Address,DID)、SC(SID,CID,Score,Date)、Course(CID,CName,Credit,DID)、Dept(DName,DID,Address,Phone)。(1) 计算机系全部课程；(2) 选 CS101 但没选 CS102；(3) 非计算机学院选操作系统；(4) 补考两次以上（出现≥3次）；(5) 选修了计算机学院全部课程的学生姓名。</p>',
+    answer: `
+      <div class="ra-box">
+        (1) Π<sub>model,price</sub>(σ<sub>maker='C'</sub>(Product⋈PC)) ∪ Π<sub>model,price</sub>(σ<sub>maker='C'</sub>(Product⋈Laptop)) ∪ Π<sub>model,price</sub>(σ<sub>maker='C'</sub>(Product⋈Printer))<br>
+        (2) Π<sub>L1.model,L2.model</sub>(σ<sub>L1.speed=L2.speed ∧ L1.ram=L2.ram ∧ L1.model&lt;L2.model</sub>(ρ<sub>L1</sub>(Laptop)×ρ<sub>L2</sub>(Laptop)))<br>
+        (3) Π<sub>maker</sub>(σ<sub>type='PC'</sub>(Product)) ∩ Π<sub>maker</sub>(σ<sub>type='Laptop'</sub>(Product)) ∩ Π<sub>maker</sub>(σ<sub>type='Printer'</sub>(Product))<br>
+        (4) (Π<sub>maker</sub>(σ<sub>type='PC'</sub>(Product)) ∩ Π<sub>maker</sub>(σ<sub>type='Laptop'</sub>(Product))) − Π<sub>maker</sub>(σ<sub>type='Printer'</sub>(Product))<br>
+        (5) Π<sub>maker</sub>(Product ⋈ σ<sub>type='激光' ∧ color='彩色'</sub>(Printer))
+      </div>
+<pre>-- (1) 计算机系开设的全部课程信息
+SELECT c.* FROM Course c, Dept d WHERE c.DID = d.DID AND d.DName = '计算机学院';
+-- (2) 选 CS101 没选 CS102 的学生姓名、成绩、院系
+SELECT s.Name, sc.Score, d.DName FROM Student s, SC sc, Dept d
+WHERE s.SID = sc.SID AND s.DID = d.DID AND sc.CID = 'CS101'
+  AND s.SID NOT IN (SELECT SID FROM SC WHERE CID = 'CS102');
+-- (3) 非计算机学院选修操作系统课程
+SELECT s.Name, sc.Score, d.DName FROM Student s, SC sc, Course c, Dept d
+WHERE s.SID = sc.SID AND sc.CID = c.CID AND s.DID = d.DID
+  AND c.CName = '操作系统' AND d.DName <> '计算机学院';
+-- (4) 补考两次以上（重修>=2次，即同一门课记录>=3条）
+SELECT s.Name, c.CName, d.DName FROM Student s, SC sc, Course c, Dept d
+WHERE s.SID = sc.SID AND sc.CID = c.CID AND s.DID = d.DID
+GROUP BY s.SID, s.Name, c.CID, c.CName, d.DName
+HAVING COUNT(*) >= 3;
+-- (5) 双重 NOT EXISTS（“全部课程”黄金模板，必背！）
+SELECT s.Name FROM Student s, Dept d
+WHERE s.DID = d.DID AND d.DName = '计算机学院'
+  AND NOT EXISTS (
+    SELECT * FROM Course c, Dept d2
+    WHERE c.DID = d2.DID AND d2.DName = '计算机学院'
+      AND NOT EXISTS (
+        SELECT * FROM SC WHERE SC.SID = s.SID AND SC.CID = c.CID
+      )
+  );</pre>`
+  },
+  {
+    id: 'q-2324ai-sql', mod: 'sql_ra', paper: '23-24 AI A/B卷', type: 'SQL 大题', score: '22分', hot: false,
+    title: 'Product 查询 + QQ 好友 Friend(UID1, UID2) 共同好友',
+    stem: '<p><strong>五、Product/PC/Laptop/Printer：</strong>(1) 厂商C产品型号价格；(2) 只生产笔记本的厂商；(3) 同速度同内存 PC 对 (i,j)；(4) 生产笔记本且型号≥3种的厂商；(5) 三种都生产的厂商。<br><strong>八、QQ 好友 Friend(UID1, UID2)：</strong>(1) 列出用户 a 的好友；(2) 列出用户 a 和用户 b 的共同好友。</p>',
+    answer: `
+<pre>-- 五.(4) 生产笔记本且具有 3 种及以上型号的厂商
+SELECT maker FROM Product WHERE type = 'Laptop'
+GROUP BY maker HAVING COUNT(DISTINCT model) >= 3;
+
+-- 八.(1) 用户 a 的所有好友（注意 a 可能在 UID1 也可能在 UID2！）
+SELECT UID2 AS friend FROM Friend WHERE UID1 = 'a'
+UNION
+SELECT UID1 AS friend FROM Friend WHERE UID2 = 'a';
+
+-- 八.(2) 用户 a 和用户 b 的共同好友
+(SELECT UID2 AS f FROM Friend WHERE UID1 = 'a' UNION SELECT UID1 FROM Friend WHERE UID2 = 'a')
+INTERSECT
+(SELECT UID2 AS f FROM Friend WHERE UID1 = 'b' UNION SELECT UID1 FROM Friend WHERE UID2 = 'b');</pre>`
+  },
+  {
+    id: 'q-2324cs-sql', mod: 'sql_ra', paper: '23-24 计科A卷', type: 'RA + SQL 大题', score: '30分', hot: true,
+    title: 'Customer / Buy / Good 全套 8 道增删改查授权题',
+    stem: '<p>Customer(CNO, CName, Age, Gender, Address)、Buy(CNO, GNO, Date, Quantity)、Good(GNO, GNAME, Price)。<br>RA：(1) 买 G2 或 G4 的顾客姓名；(2) 同时买 G2 和 G4 的顾客号。<br>SQL：(1) 没买 G2 的顾客姓名；(2) 每顾客买每商品总价；(3) 没买任何商品的顾客姓名；(4) 被买数量&lt;100 的商品名；(5) C1 在 2024-4-1 买 G2 共 5 件；(6) C1 年龄 25 改为 52；(7) 授 U1 查 Customer.Address；(8) 删除所有没被买过的商品。</p>',
+    answer: `
+      <div class="ra-box">(1) Π<sub>CName</sub>(Customer ⋈ σ<sub>GNO='G2'∨GNO='G4'</sub>(Buy)) &nbsp;&nbsp; (2) Π<sub>CNO</sub>(σ<sub>GNO='G2'</sub>(Buy)) ∩ Π<sub>CNO</sub>(σ<sub>GNO='G4'</sub>(Buy))</div>
+<pre>-- (1) 没买 G2 的顾客姓名
+SELECT CName FROM Customer WHERE CNO NOT IN (SELECT CNO FROM Buy WHERE GNO = 'G2');
+-- (2) 每个顾客购买商品的总价
+SELECT c.CName, g.GNAME, SUM(b.Quantity * g.Price) AS total_price
+FROM Customer c, Buy b, Good g
+WHERE c.CNO = b.CNO AND b.GNO = g.GNO
+GROUP BY c.CNO, c.CName, g.GNO, g.GNAME;
+-- (3) 没买任何商品的顾客姓名
+SELECT CName FROM Customer WHERE CNO NOT IN (SELECT DISTINCT CNO FROM Buy);
+-- (4) 被购买数量少于 100 的商品名称（含 0 件用 LEFT JOIN）
+SELECT g.GNAME FROM Good g LEFT JOIN Buy b ON g.GNO = b.GNO
+GROUP BY g.GNO, g.GNAME HAVING COALESCE(SUM(b.Quantity), 0) < 100;
+-- (5) 插入购买记录
+INSERT INTO Buy(CNO, GNO, Date, Quantity) VALUES ('C1', 'G2', '2024-04-01', 5);
+-- (6) 修改年龄
+UPDATE Customer SET Age = 52 WHERE CNO = 'C1';
+-- (7) 列级查询授权
+GRANT SELECT(Address) ON Customer TO U1;
+-- (8) 删除没被买过的商品
+DELETE FROM Good WHERE GNO NOT IN (SELECT DISTINCT GNO FROM Buy);</pre>`
+  },
+
+  // ---------- Module 5: Transactions, 2PL, Deadlock, Recovery ----------
+  {
+    id: 'q-2122-tx', mod: 'tx', paper: '21-22 计科A卷', type: '2PL 与死锁', score: '12分', hot: true,
+    title: 'T1/T2 两段锁加解锁调度 + 死锁调度构造',
+    stem: '<p>T1: R(A); R(B); B=A-B; W(B)<br>T2: R(B); R(A); A=A+B; W(A)<br>（1）为两事务加锁/解锁，遵循两段锁协议，得到正确调度；（2）给出引起死锁的调度并说明。</p>',
+    answer: `
+      <p><strong>（1）遵循 2PL 的无死锁调度（技巧：让 T1 先加完锁并操作完再解锁，T2 接着执行）：</strong></p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>T1</th><th>T2</th></tr></thead>
+        <tbody>
+          <tr><td>SLOCK(A), XLOCK(B)</td><td></td></tr>
+          <tr><td>R(A), R(B), B=A-B, W(B)</td><td></td></tr>
+          <tr><td>UNLOCK(A), UNLOCK(B)</td><td>SLOCK(B)（先等待 T1 释放）</td></tr>
+          <tr><td></td><td>XLOCK(A), R(B), R(A), A=A+B, W(A), UNLOCK(B), UNLOCK(A)</td></tr>
+        </tbody>
+      </table></div>
+      <p><strong>（2）引起死锁的调度（交叉拿锁：T1 拿 A 等 B，T2 拿 B 等 A）：</strong></p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>T1</th><th>T2</th></tr></thead>
+        <tbody>
+          <tr><td>SLOCK(A)</td><td>SLOCK(B)</td></tr>
+          <tr><td>R(A)</td><td>R(B)</td></tr>
+          <tr><td>SLOCK(B)</td><td>SLOCK(A)</td></tr>
+          <tr><td>R(B), B=A-B</td><td>R(A), A=A+B</td></tr>
+          <tr><td><strong>XLOCK(B) → 等待 T2 释放 B</strong></td><td><strong>XLOCK(A) → 等待 T1 释放 A</strong></td></tr>
+        </tbody>
+      </table></div>
+      <p>两个事务各自持有共享锁并互相申请对方已加锁数据上的排它锁，形成<strong>循环等待</strong>，产生死锁！</p>`
+  },
+  {
+    id: 'q-2223wa-tx', mod: 'tx', paper: '22-23 网安A卷', type: '并发与日志恢复', score: '10分', hot: true,
+    title: '银行余额汇总调度填空 + 检查点日志 REDO/UNDO',
+    stem: '<p><strong>1. 调度填空：</strong>账户 101=500, 102=350, 103=550, 104=200。转账从 101 转 400 给 104。(1) 补全表 7 中 (a)、(b)；(2) 汇总总余额；(3) 是否正确及原因；(4) 补全表 8 死锁调度中 (c)、(d)。<br><strong>2. 日志恢复：</strong>LSN1~LSN10 为 T1(START, I:22→3, COMMIT)、T2(START, L:32→37, J:45→5)、T3(START, M:53→15, K:9→11)、T7(START)，LSN11 CHECKPOINT，LSN12 &lt;T2, COMMIT&gt;，LSN13 CRASH。（1）求 redo 和 undo 列表；（2）求恢复后 I, J, K 值。</p>',
+    answer: `
+      <p><strong>1. 调度填空：</strong></p>
+      <ul>
+        <li>(a) <strong>等待</strong>（104 被转账事务加了 LX(104)，汇总事务读不到）；(b) <strong>UX(101), UX(104)</strong>（转账完成提交解锁）。</li>
+        <li>汇总余额：<code>500 + 350 + 550 + 600 = 2000</code>（错误！正常总额应为 1600）。原因：汇总事务在加锁前已读了 101 的旧值 500，转账后又读了 104 的新值 600，属于<strong>不可重复读</strong>导致的一致性破坏。</li>
+        <li>死锁填空：(c) <strong>LX(104)，更新 104 账户余额</strong>；(d) <strong>LX(101)，更新 101 账户余额</strong>（T1 持 101 等 104，T2 持 104 等 101，死锁！）。</li>
+      </ul>
+      <p><strong>2. 日志恢复（黄金口诀：检查点前已提交的不用管；检查点时活跃的，后来提交了进 REDO，没提交的进 UNDO！）：</strong></p>
+      <ul>
+        <li><code>T1</code> 在 CHECKPOINT 前已 COMMIT → 刷盘完毕，不管。</li>
+        <li><code>T2</code> 在 CHECKPOINT 时活跃，但在 CRASH 前 COMMIT → <strong>REDO: {T2}</strong>。</li>
+        <li><code>T3, T7</code> 在 CRASH 时仍未 COMMIT → <strong>UNDO: {T3, T7}</strong>。</li>
+        <li>恢复后取值：<strong>I = 3</strong>（等等！原卷答案页印刷写 I=22，但正常逻辑 T1 已提交 I 应为 <strong>3</strong>，答题时写清楚：若初始值 22 是崩溃前刷盘后的状态则 3，原卷答案参考页标 I=22 需注意核对）、<strong>J = 5</strong>（REDO T2 的新值 5）、<strong>K = 9</strong>（UNDO T3 恢复旧值 9）。</li>
+      </ul>`
+  },
+  {
+    id: 'q-2223cs-tx', mod: 'tx', paper: '22-23 计科A卷', type: '死锁调度', score: '5分', hot: false,
+    title: 'Account 从 A1211 到 A2213 转账 500 元死锁调度',
+    stem: '<p>两个事务均要实现从 A1211 到 A2213 转账 500 元的功能，给出一个遵循两段锁协议且产生死锁的调度。</p>',
+    answer: `
+      <div class="table-wrap"><table>
+        <thead><tr><th>T1</th><th>T2</th></tr></thead>
+        <tbody>
+          <tr><td>LX(A1211), R(A1211), A1211-=500, W(A1211)</td><td></td></tr>
+          <tr><td></td><td>LX(A2213), R(A2213), A2213+=500, W(A2213)</td></tr>
+          <tr><td><strong>LX(A2213) → 等待 T2</strong></td><td><strong>LX(A1211) → 等待 T1</strong></td></tr>
+        </tbody>
+      </table></div>
+      <p>两个事务都先加锁再操作（满足 2PL 扩展阶段），互不释放又互相申请对方已加 X 锁的账户，立刻形成死锁！</p>`
+  },
+  {
+    id: 'q-2324ai-tx', mod: 'tx', paper: '23-24 AI A/B卷', type: '2PL 无死锁', score: '8分', hot: false,
+    title: 'T1: B=A+2; T2: A=A*2 正确值与无死锁调度',
+    stem: '<p>假设 B=0, A=3。T1: B=A+2；T2: A=A*2。（1）两个事务执行完毕 A 和 B 的正确值；（2）给出一个遵循两段锁协议且不产生死锁的调度。</p>',
+    answer: `
+      <ul>
+        <li><strong>（1）两种串行结果都正确：</strong>
+          <ul>
+            <li>先 T1 后 T2：<strong>A = 6, B = 5</strong>；</li>
+            <li>先 T2 后 T1：<strong>A = 6, B = 8</strong>。</li>
+          </ul>
+        </li>
+        <li><strong>（2）无死锁 2PL 调度（以 T1→T2 为例）：</strong>T1 先 <code>LS(A), LX(B)</code>，执行 <code>R(A), B=A+2, W(B)</code> 后 <code>US(A), UX(B)</code>；T2 再 <code>LX(A), R(A), A=A*2, W(A), UX(A)</code>。</li>
+      </ul>`
+  },
+  {
+    id: 'q-2324cs-tx', mod: 'tx', paper: '23-24 计科A卷', type: '事务与锁粒度', score: '12分', hot: false,
+    title: '银行转账事务余额、SQL 及加锁选择',
+    stem: '<p>Accounts(AccountNumber, Balance)、Transactions(TransactionID, FromAccountNumber, ToAccountNumber, Amount, Timestamp)。初始 123456=10000，789012=8000。<br>事务1：123456 转 1000 给 789012。<br>事务2：789012 转余额的 20% 给 123456。<br>(1) 执行结束两账户余额；(2) 写事务1 SQL；(3) 对转账表加什么锁？保证可重复读加什么锁？</p>',
+    answer: `
+      <ul>
+        <li><strong>（1）两种串行顺序均正确：</strong>
+          <ul>
+            <li>先 T1 后 T2：T1 后 123456=9000, 789012=9000；T2 转 9000×20%=1800 → <strong>123456=10800, 789012=7200</strong>。</li>
+            <li>先 T2 后 T1：T2 转 8000×20%=1600 → 123456=11600, 789012=6400；T1 后 → <strong>123456=10600, 789012=7400</strong>。</li>
+          </ul>
+        </li>
+        <li><strong>（2）事务 1 SQL：</strong>
+<pre>BEGIN TRANSACTION;
+UPDATE Accounts SET Balance = Balance - 1000 WHERE AccountNumber = '123456';
+UPDATE Accounts SET Balance = Balance + 1000 WHERE AccountNumber = '789012';
+INSERT INTO Transactions(TransactionID, FromAccountNumber, ToAccountNumber, Amount, Timestamp)
+VALUES ('T001', '123456', '789012', 1000, CURRENT_TIMESTAMP);
+COMMIT;</pre></li>
+        <li><strong>（3）加锁策略：</strong>转账事务只插入明细，最好对 Transactions 表加<strong>意向排它锁 IX</strong>（对插入行加 X 锁），并发度最高；若要保证对转账记录表的<strong>可重复读</strong>，需在读时加<strong>共享锁 S</strong>（或范围锁/表级 S 锁）并保持到事务结束（遵守 2PL / 3级封锁协议）。</li>
+      </ul>`
+  }
+];
+
+// ============================================================
+// State & Persistence
+// ============================================================
+const STORE_KEY = 'whu_db_exam_big_q_v1';
+let state = { activeMod: 'overview', mastered: [], paperFilter: 'ALL' };
+try {
+  const s = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+  if (s.activeMod && MODULES.some(m => m.id === s.activeMod)) state.activeMod = s.activeMod;
+  if (Array.isArray(s.mastered)) state.mastered = s.mastered;
+  if (s.paperFilter) state.paperFilter = s.paperFilter;
+} catch (_) {}
+function saveState() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {} }
+
+function toggleMastered(qid) {
+  if (state.mastered.includes(qid)) state.mastered = state.mastered.filter(x => x !== qid);
+  else state.mastered.push(qid);
+  saveState();
+  renderAll();
+}
+
+// ============================================================
+// Render Functions
+// ============================================================
+function renderNav() {
+  const done = state.mastered.length;
+  const total = QUESTIONS.length;
+  document.getElementById('progText').textContent = `${done} / ${total}`;
+  document.getElementById('mobileProg').textContent = `${done} / ${total}`;
+  document.getElementById('progFill').style.width = `${Math.round((done / total) * 100)}%`;
+
+  let lastGroup = '';
+  let html = '';
+  for (const m of MODULES) {
+    if (m.group !== lastGroup) {
+      lastGroup = m.group;
+      html += `<div class="nav-group">${m.group}</div>`;
+    }
+    const qs = QUESTIONS.filter(q => q.mod === m.id);
+    const modDone = qs.length > 0 && qs.every(q => state.mastered.includes(q.id));
+    html += `
+      <button class="nav-btn ${state.activeMod === m.id ? 'active' : ''} ${modDone ? 'done' : ''}" type="button" data-mod="${m.id}">
+        <span class="nav-num">${modDone ? '✓' : m.num}</span>
+        <span class="nav-label">${m.label}</span>
+      </button>`;
+  }
+  const nav = document.getElementById('navList');
+  nav.innerHTML = html;
+  nav.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.activeMod = btn.dataset.mod;
+      saveState();
+      renderAll();
+      closeMenu();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+}
+
+function renderQuestionCard(q) {
+  const isDone = state.mastered.includes(q.id);
+  return `
+    <article class="q-card ${isDone ? 'mastered' : ''}" id="card-${q.id}">
+      <div class="q-head">
+        <div>
+          <div class="q-badges" style="margin-bottom:6px;">
+            <span class="badge src">${q.paper}</span>
+            <span class="badge type">${q.type}</span>
+            <span class="badge score">${q.score}</span>
+            ${q.hot ? '<span class="badge hot">高频必背</span>' : ''}
+          </div>
+          <h3 style="margin:0;font-size:16px;">${q.title}</h3>
+        </div>
+      </div>
+      <div class="q-stem">${q.stem}</div>
+      <div class="q-actions">
+        <button class="btn btn-primary" type="button" data-ans="${q.id}">查看零基础解析与答案</button>
+        <button class="btn ${isDone ? 'btn-success-outline' : ''}" type="button" data-master="${q.id}">
+          ${isDone ? '✓ 已掌握' : '标记已掌握'}
+        </button>
+      </div>
+      <div class="ans-panel" id="ans-${q.id}">
+        <div class="ans-title">✓ 标准解题思路与参考答案</div>
+        ${q.answer}
+      </div>
+    </article>`;
+}
+
+function renderModuleBody() {
+  const mod = state.activeMod;
+  const wrap = document.getElementById('content');
+
+  if (mod === 'overview') {
+    wrap.innerHTML = `
+      <div class="kicker">零基础急救 · 只考大题专版</div>
+      <h1>武汉大学《数据库系统》大题复习全书</h1>
+      <p class="lead">已为你完全剔除选择题和判断题，完整整理上传的 <strong>6 套往年期末卷 + 期中精选大题</strong>（19-20 A、21-22 计科、22-23 网安、22-23 计科、23-24 AI A/B、23-24 计科），所有规范化答案均已用程序交叉校验！</p>
+
+      <div class="grid-3">
+        <div class="stat-box"><div class="stat-val">${QUESTIONS.length} 组</div><div class="stat-lbl">收录全部核心大题</div></div>
+        <div class="stat-box"><div class="stat-val">4 大块</div><div class="stat-lbl">年年必考（占 85%+ 分值）</div></div>
+        <div class="stat-box"><div class="stat-val">0 选填</div><div class="stat-lbl">100% 聚焦主观大题</div></div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top:0;">老师只考大题，分数都在哪 4 块？</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>模块</th><th>往年出现频率</th><th>常考分值</th><th>零基础拿分秘诀</th></tr></thead>
+          <tbody>
+            <tr><td><strong>SQL + 关系代数</strong></td><td>6/6 套（100%）</td><td>25–40 分</td><td>死磕 <code>NOT IN</code>、双重 <code>NOT EXISTS</code>、<code>GROUP BY/HAVING</code>、<code>GRANT</code>、<code>CREATE TABLE/VIEW</code></td></tr>
+            <tr><td><strong>E-R 图与转关系模式</strong></td><td>6/6 套（100%）</td><td>10–20 分</td><td>1:1 / 1:m 并入多端；m:n 单独建表，主码=两端主码组合</td></tr>
+            <tr><td><strong>规范化（候选码/Fm/Chase/3NF）</strong></td><td>6/6 套（100%）</td><td>10–20 分</td><td>背死 L/LR/R 分类找候选码 + Chase 表打勾判无损连接</td></tr>
+            <tr><td><strong>事务 / 2PL / 死锁 / 日志</strong></td><td>6/6 套（100%）</td><td>8–12 分</td><td>背一套无死锁 2PL 模板 + 一套交叉拿锁死锁模板 + 检查点 REDO/UNDO</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top:0;">零基础 3 天大题抢分计划</h2>
+        <ol>
+          <li><strong>第 1 天（保底 45 分）：</strong>拿下「E-R 图转表」+「事务 2PL/死锁/日志恢复」+「简答题 3 道模板」——这三块套路最死，零基础 3 小时就能拿满分！</li>
+          <li><strong>第 2 天（稳住 70 分）：</strong>拿下「规范化 4 步套路」（L/LR/R、最小集 Fm、Chase 表、3NF 合成），把本册第 3 章 6 道真题手算两遍。</li>
+          <li><strong>第 3 天（冲刺 85+ 分）：</strong>配合 <code>sql-beginner-guide.html</code> 的 SPJ 练习场，把第 4 章高频 SQL 和关系代数除法/双重否定写熟。</li>
+        </ol>
+        <div class="callout warn">
+          <strong>原卷答案勘误提醒：</strong>在核对上传的参考答案时，我们用 Python 程序发现两处易坑点：<br>
+          1. <code>22-23 计科</code> 的 <code>P={SD, ABC, AS, BO}</code> 和 <code>23-24 AI</code> 的 <code>ρ={CD, IBA, IC, BO}</code> 都<strong>不是</strong>无损连接分解（因为把 AS→C / IC→A 拆散了）。<br>
+          2. <code>22-23 网安</code> 检查点日志题中，T1 在检查点前已提交，<code>I</code> 的正确恢复值应为 <code>3</code>（原参考页标 22，已在该题解析中注明）。
+        </div>
+      </div>
+    `;
+  } else if (mod === 'papers') {
+    const papers = ['ALL', ...new Set(QUESTIONS.map(q => q.paper))];
+    const filtered = state.paperFilter === 'ALL' ? QUESTIONS : QUESTIONS.filter(q => q.paper === state.paperFilter);
+    wrap.innerHTML = `
+      <div class="kicker">全真大题题库 · 可自测</div>
+      <h1>往年试卷大题总题库（按卷筛选）</h1>
+      <p class="lead">点击年份标签只看某一套试卷的全部大题，展开即可对照零基础解析。</p>
+      <div class="tab-bar" id="paperTabs">
+        ${papers.map(p => `<button class="tab-btn ${state.paperFilter === p ? 'active' : ''}" type="button" data-p="${p}">${p === 'ALL' ? '全部试卷 (' + QUESTIONS.length + ')' : p}</button>`).join('')}
+      </div>
+      ${filtered.map(renderQuestionCard).join('')}
+    `;
+    wrap.querySelectorAll('#paperTabs .tab-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        state.paperFilter = b.dataset.p;
+        saveState();
+        renderModuleBody();
+      });
+    });
+  } else {
+    const info = MODULES.find(m => m.id === mod);
+    const qs = QUESTIONS.filter(q => q.mod === mod);
+    const introMap = {
+      short: '简答题主要出现在 19-20 A 卷，但概念（DB/DBS/DBMS、视图更新限制、2PL 与可串行化）是做一切大题的底层语言。',
+      er: '零基础口诀：<strong>名词画矩形（实体）、属性画椭圆（主键加下划线）、动词画菱形（联系标 1:1 / 1:n / m:n）</strong>。转关系模式时：1:1/1:m 把“1端主码”放进“m端表”做外码；m:n 必须新建一张表，主码为两端主码组合。',
+      norm: '零基础 4 步死套路：① 按 L/LR/R/N 分类求候选码（L 和 N 必在码中）→ ② 查右部单属性、去多余依赖、去左部多余属性得 Fm → ③ Chase 表打勾判无损（某行全 a 即无损）→ ④ 3NF 合成（按左部合并 + 若无子模式含码则补上候选码）。',
+      sql_ra: '考试最常丢分的三类题：① “没有……的”（用 <code>NOT IN / NOT EXISTS</code>，千万别用 <code>!=</code>）；② “全部……”（关系代数用除法 <code>÷</code>，SQL 用双重 <code>NOT EXISTS</code>）；③ 授权题（细粒度到某个课程/列时，先 <code>CREATE VIEW</code> 再 <code>GRANT</code>）。',
+      tx: '考试必考三种画法：① 无死锁 2PL（T1 拿完所有锁→操作→全解→T2 再拿）；② 造死锁（T1 拿 A 等 B，T2 拿 B 等 A）；③ 检查点日志（检查点前提交忽略；之后提交进 REDO 取新值；未提交进 UNDO 取旧值）。'
+    };
+    wrap.innerHTML = `
+      <div class="kicker">${info.group} · 第 ${info.num} 模块</div>
+      <h1>${info.label}</h1>
+      <div class="callout tip">${introMap[mod]}</div>
+      ${qs.map(renderQuestionCard).join('')}
+    `;
+  }
+
+  // Footer navigation
+  const idx = MODULES.findIndex(m => m.id === mod);
+  const prev = idx > 0 ? MODULES[idx - 1] : null;
+  const next = idx < MODULES.length - 1 ? MODULES[idx + 1] : null;
+  wrap.innerHTML += `
+    <footer class="footer-nav">
+      <div>${prev ? `<button class="btn" type="button" data-go="${prev.id}">← ${prev.label}</button>` : ''}</div>
+      <div>${next ? `<button class="btn btn-primary" type="button" data-go="${next.id}">下一模块：${next.label} →</button>` : ''}</div>
+    </footer>`;
+
+  // Bind answer toggles, mastered toggles, footer nav
+  wrap.querySelectorAll('[data-ans]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const panel = document.getElementById('ans-' + btn.dataset.ans);
+      const shown = panel.classList.toggle('show');
+      btn.textContent = shown ? '收起解析与答案' : '查看零基础解析与答案';
+    });
+  });
+  wrap.querySelectorAll('[data-master]').forEach(btn => {
+    btn.addEventListener('click', () => toggleMastered(btn.dataset.master));
+  });
+  wrap.querySelectorAll('[data-go]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.activeMod = btn.dataset.go;
+      saveState();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+}
+
+function renderAll() { renderNav(); renderModuleBody(); }
+
+const sidebar = document.getElementById('sidebar');
+const overlay = document.getElementById('overlay');
+function openMenu() { sidebar.classList.add('open'); overlay.classList.add('show'); }
+function closeMenu() { sidebar.classList.remove('open'); overlay.classList.remove('show'); }
+document.getElementById('menuBtn').addEventListener('click', openMenu);
+overlay.addEventListener('click', closeMenu);
+
+renderAll();
+</script>
+</body>
+</html>

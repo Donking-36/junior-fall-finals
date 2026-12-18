@@ -1,0 +1,2760 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>零基础 SQL 学习指南 — 从入门到动手实践</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --code-bg: #0f172a;
+      --code-surface: #1e293b;
+      --code-text: #e2e8f0;
+      --code-kw: #60a5fa;
+      --code-str: #34d399;
+      --code-num: #fbbf24;
+      --code-fn: #c084fc;
+      --code-comment: #64748b;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.04);
+      --sidebar-w: 268px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Layout */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 40;
+      transition: transform 0.25s ease;
+    }
+
+    .sidebar-header {
+      padding: 20px 20px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--text);
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 400;
+      margin-top: 1px;
+    }
+
+    .progress-box {
+      margin-top: 14px;
+      background: var(--surface-alt);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      height: 7px;
+      background: #cbd5e1;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--success));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .nav-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 10px 24px;
+    }
+
+    .nav-section-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 10px 12px 6px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      margin-bottom: 3px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .nav-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary-border);
+      font-weight: 600;
+    }
+
+    .nav-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .nav-btn.active .nav-num {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .nav-btn.done .nav-num {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .nav-title {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-check {
+      font-size: 13px;
+      color: var(--success);
+      opacity: 0;
+      flex-shrink: 0;
+    }
+
+    .nav-btn.done .nav-check {
+      opacity: 1;
+    }
+
+    /* Mobile topbar */
+    .mobile-topbar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .menu-toggle {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 6px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.4);
+      z-index: 35;
+    }
+
+    /* Main content */
+    .main {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .content-wrap {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 32px 28px 64px;
+    }
+
+    /* Lesson card / header */
+    .lesson-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    h1.lesson-title {
+      font-size: 30px;
+      line-height: 1.25;
+      margin: 0 0 10px;
+      letter-spacing: -0.02em;
+    }
+
+    .lesson-lead {
+      font-size: 16px;
+      color: var(--text-secondary);
+      margin: 0 0 24px;
+    }
+
+    h2 {
+      font-size: 20px;
+      margin: 28px 0 12px;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    h3 {
+      font-size: 16px;
+      margin: 18px 0 8px;
+      color: var(--text);
+    }
+
+    p {
+      margin: 0 0 14px;
+      color: var(--text-secondary);
+    }
+
+    ul, ol {
+      margin: 0 0 16px;
+      padding-left: 22px;
+      color: var(--text-secondary);
+    }
+
+    li { margin-bottom: 6px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .callout {
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      margin: 16px 0;
+      font-size: 14.5px;
+      border-left: 4px solid var(--primary);
+      background: var(--primary-soft);
+      color: #1e3a8a;
+    }
+
+    .callout.tip {
+      border-left-color: var(--success);
+      background: var(--success-soft);
+      color: #065f46;
+    }
+
+    .callout.warn {
+      border-left-color: var(--warning);
+      background: var(--warning-soft);
+      color: #92400e;
+    }
+
+    .callout.danger {
+      border-left-color: var(--danger);
+      background: var(--danger-soft);
+      color: #991b1b;
+    }
+
+    .callout strong { color: inherit; }
+
+    /* Analogy grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 14px 0;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 14px 0;
+    }
+
+    .mini-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+    }
+
+    .mini-box-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .mini-box-desc {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+
+    /* Inline code */
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    /* Code block */
+    .code-block {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      margin: 14px 0;
+      border: 1px solid #1e293b;
+    }
+
+    .code-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 14px;
+      background: var(--code-surface);
+      font-size: 12px;
+      color: #94a3b8;
+      border-bottom: 1px solid #334155;
+    }
+
+    .code-block pre {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+
+    .btn-ghost {
+      border: 1px solid #475569;
+      background: transparent;
+      color: #e2e8f0;
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+
+    .btn-ghost:hover {
+      background: #334155;
+      color: #fff;
+    }
+
+    /* SQL token highlights */
+    .tok-kw { color: var(--code-kw); font-weight: 600; }
+    .tok-str { color: var(--code-str); }
+    .tok-num { color: var(--code-num); }
+    .tok-fn { color: var(--code-fn); }
+    .tok-com { color: var(--code-comment); font-style: italic; }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      margin: 12px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      text-align: left;
+    }
+
+    th {
+      background: var(--surface-alt);
+      color: var(--text);
+      font-weight: 700;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f8fafc; }
+
+    .null-val {
+      color: var(--text-muted);
+      font-style: italic;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+
+    /* Interactive Tabs */
+    .tab-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-secondary);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: var(--font-mono);
+      transition: all 0.15s;
+    }
+
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Playground Box */
+    .playground {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 22px 0;
+      box-shadow: var(--shadow);
+    }
+
+    .playground-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .playground-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 10px 16px;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+    }
+
+    .chip-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-right: 4px;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12.5px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--primary-border);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .editor-area {
+      background: var(--code-bg);
+      padding: 12px 16px;
+    }
+
+    .sql-input {
+      width: 100%;
+      min-height: 92px;
+      resize: vertical;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #f8fafc;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .editor-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 16px;
+      background: var(--code-surface);
+      border-top: 1px solid #334155;
+    }
+
+    .editor-hint {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 9px;
+      padding: 8px 15px;
+      font-size: 13.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { background: var(--surface-alt); }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+    .btn-success:hover { background: #047857; }
+
+    .btn-sm { padding: 6px 12px; font-size: 12.5px; }
+
+    .result-area {
+      padding: 14px 16px;
+      background: var(--surface);
+      min-height: 54px;
+    }
+
+    .result-meta {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .result-msg {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+    }
+
+    .result-msg.error {
+      background: var(--danger-soft);
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .result-msg.info {
+      background: var(--primary-soft);
+      color: #1e40af;
+      border: 1px solid var(--primary-border);
+    }
+
+    .result-msg.ok {
+      background: var(--success-soft);
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+
+    /* Challenge Box */
+    .challenge-box {
+      border: 1px solid #fde68a;
+      background: #fffdf5;
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin: 22px 0;
+    }
+
+    .challenge-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .challenge-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: #92400e;
+      background: #fef3c7;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .challenge-status {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--success);
+    }
+
+    .challenge-prompt {
+      font-size: 15px;
+      color: var(--text);
+      font-weight: 600;
+      margin: 0 0 10px;
+    }
+
+    .hint-panel {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #fff;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    .hint-panel.show { display: block; }
+
+    /* Execution order widget */
+    .exec-toggle {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      margin-bottom: 14px;
+    }
+
+    .exec-toggle button {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 6px 14px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .exec-toggle button.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .flow-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .flow-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 13.5px;
+    }
+
+    .flow-step {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .flow-kw {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--primary);
+      min-width: 110px;
+    }
+
+    /* Join visualizer */
+    .join-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 14px 0;
+    }
+
+    .join-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      background: var(--surface-alt);
+      text-align: center;
+    }
+
+    /* Cheatsheet */
+    .search-input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      margin-bottom: 14px;
+      background: var(--surface);
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .cheat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .cheat-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cheat-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cheat-kw {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--primary);
+    }
+
+    .cheat-cat {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--surface-alt);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .cheat-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+
+    .cheat-code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 8px 10px;
+      border-radius: 7px;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* Lesson footer nav */
+    .lesson-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Schema pills */
+    .schema-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .schema-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      background: var(--surface-alt);
+    }
+
+    .schema-name {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .schema-cols {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .overlay.show { display: block; }
+      .mobile-topbar { display: flex; }
+      .main { margin-left: 0; }
+      .content-wrap { padding: 20px 16px 56px; }
+      h1.lesson-title { font-size: 24px; }
+      .grid-2, .grid-3, .join-cards, .cheat-grid, .schema-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="课程目录">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-badge">SQL</div>
+          <div>
+            <div>零基础 SQL 指南</div>
+            <div class="brand-sub">咖啡馆入门 + 武大真题 SPJ</div>
+          </div>
+        </div>
+        <div class="progress-box">
+          <div class="progress-label">
+            <span>学习进度</span>
+            <span id="progressText">0 / 10</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+      </div>
+      <nav class="nav-list" id="navList"></nav>
+    </aside>
+
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Main -->
+    <main class="main">
+      <header class="mobile-topbar">
+        <button class="menu-toggle" id="menuToggle" type="button">☰ 课程目录</button>
+        <div style="font-size:13px;font-weight:700;color:var(--primary);" id="mobileProgress">0 / 10</div>
+      </header>
+
+      <div class="content-wrap" id="contentWrap"></div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================
+    // 1. Sample Database: 星辰咖啡馆 (Star Coffee)
+    // =========================================================
+    const DB = {
+      menu: {
+        label: 'menu（菜单表）',
+        desc: '记录咖啡馆卖的所有饮品与甜点',
+        columns: ['id', 'name', 'category', 'price', 'calories', 'in_stock'],
+        colHints: {
+          id: '编号',
+          name: '商品名称',
+          category: '分类(咖啡/茶饮/甜点)',
+          price: '价格(元)',
+          calories: '热量(千卡)',
+          in_stock: '是否有货(1有/0无)'
+        },
+        rows: [
+          { id: 1, name: '美式咖啡', category: '咖啡', price: 22, calories: 15, in_stock: 1 },
+          { id: 2, name: '拿铁咖啡', category: '咖啡', price: 28, calories: 180, in_stock: 1 },
+          { id: 3, name: '生椰拿铁', category: '咖啡', price: 32, calories: 220, in_stock: 1 },
+          { id: 4, name: '卡布奇诺', category: '咖啡', price: 26, calories: 150, in_stock: 0 },
+          { id: 5, name: '抹茶拿铁', category: '茶饮', price: 30, calories: 210, in_stock: 1 },
+          { id: 6, name: '茉莉清茶', category: '茶饮', price: 18, calories: 5, in_stock: 1 },
+          { id: 7, name: '柠檬红茶', category: '茶饮', price: 20, calories: 90, in_stock: 1 },
+          { id: 8, name: '提拉米苏', category: '甜点', price: 35, calories: 380, in_stock: 1 },
+          { id: 9, name: '巴斯克蛋糕', category: '甜点', price: 38, calories: 420, in_stock: 1 },
+          { id: 10, name: '黄油可颂', category: '甜点', price: 16, calories: 290, in_stock: 0 }
+        ]
+      },
+      customers: {
+        label: 'customers（顾客表）',
+        desc: '记录会员顾客的基本信息',
+        columns: ['id', 'name', 'city', 'vip_level', 'joined_date'],
+        colHints: {
+          id: '顾客ID',
+          name: '姓名',
+          city: '城市',
+          vip_level: '会员等级',
+          joined_date: '注册日期'
+        },
+        rows: [
+          { id: 101, name: '林晓明', city: '上海', vip_level: '金卡', joined_date: '2025-03-12' },
+          { id: 102, name: '陈思雨', city: '北京', vip_level: '银卡', joined_date: '2025-05-20' },
+          { id: 103, name: '王宇航', city: '上海', vip_level: '普通', joined_date: '2025-07-08' },
+          { id: 104, name: '张可欣', city: '杭州', vip_level: '金卡', joined_date: '2025-08-15' },
+          { id: 105, name: '赵子墨', city: '北京', vip_level: '普通', joined_date: '2025-11-02' },
+          { id: 106, name: '周一一', city: null, vip_level: '银卡', joined_date: '2026-01-19' }
+        ]
+      },
+      orders: {
+        label: 'orders（订单表）',
+        desc: '记录每一笔购买交易（关联顾客与菜单）',
+        columns: ['id', 'customer_id', 'menu_id', 'quantity', 'order_date', 'status'],
+        colHints: {
+          id: '订单号',
+          customer_id: '顾客ID',
+          menu_id: '商品ID',
+          quantity: '数量',
+          order_date: '下单日期',
+          status: '状态'
+        },
+        rows: [
+          { id: 1001, customer_id: 101, menu_id: 2, quantity: 2, order_date: '2026-12-01', status: '已完成' },
+          { id: 1002, customer_id: 102, menu_id: 3, quantity: 1, order_date: '2026-12-01', status: '已完成' },
+          { id: 1003, customer_id: 101, menu_id: 8, quantity: 1, order_date: '2026-12-02', status: '已完成' },
+          { id: 1004, customer_id: 103, menu_id: 1, quantity: 3, order_date: '2026-12-02', status: '已完成' },
+          { id: 1005, customer_id: 104, menu_id: 5, quantity: 2, order_date: '2026-12-03', status: '已完成' },
+          { id: 1006, customer_id: 102, menu_id: 9, quantity: 1, order_date: '2026-12-03', status: '已取消' },
+          { id: 1007, customer_id: 105, menu_id: 6, quantity: 2, order_date: '2026-12-04', status: '已完成' },
+          { id: 1008, customer_id: 104, menu_id: 3, quantity: 2, order_date: '2026-12-05', status: '已完成' },
+          { id: 1009, customer_id: 101, menu_id: 1, quantity: 1, order_date: '2026-12-06', status: '已完成' },
+          { id: 1010, customer_id: 103, menu_id: 7, quantity: 2, order_date: '2026-12-06', status: '待制作' }
+        ]
+      },
+      s: {
+        label: 's（供应商表 · 真题库）',
+        desc: '武大期中/期末真题高频表：供应商信息',
+        columns: ['sno', 'sname', 'status', 'city'],
+        colHints: { sno: '供应商号', sname: '供应商名', status: '状态值', city: '所在城市' },
+        rows: [
+          { sno: 'S1', sname: '精益', status: 20, city: '天津' },
+          { sno: 'S2', sname: '盛锡', status: 10, city: '北京' },
+          { sno: 'S3', sname: '东方红', status: 30, city: '北京' },
+          { sno: 'S4', sname: '丰泰盛', status: 20, city: '天津' },
+          { sno: 'S5', sname: '为民', status: 30, city: '上海' }
+        ]
+      },
+      p: {
+        label: 'p（零件表 · 真题库）',
+        desc: '武大期中/期末真题高频表：零件信息',
+        columns: ['pno', 'pname', 'color', 'weight'],
+        colHints: { pno: '零件号', pname: '零件名', color: '颜色', weight: '重量' },
+        rows: [
+          { pno: 'P1', pname: '螺母', color: '红', weight: 12 },
+          { pno: 'P2', pname: '螺栓', color: '绿', weight: 17 },
+          { pno: 'P3', pname: '螺丝刀', color: '蓝', weight: 14 },
+          { pno: 'P4', pname: '螺丝刀', color: '红', weight: 14 },
+          { pno: 'P5', pname: '凸轮', color: '蓝', weight: 40 },
+          { pno: 'P6', pname: '齿轮', color: '红', weight: 30 }
+        ]
+      },
+      j: {
+        label: 'j（工程项目表 · 真题库）',
+        desc: '武大期中/期末真题高频表：工程项目信息',
+        columns: ['jno', 'jname', 'city'],
+        colHints: { jno: '工程号', jname: '工程名', city: '所在城市' },
+        rows: [
+          { jno: 'J1', jname: '三建', city: '北京' },
+          { jno: 'J2', jname: '一汽', city: '长春' },
+          { jno: 'J3', jname: '弹簧厂', city: '天津' },
+          { jno: 'J4', jname: '造船厂', city: '天津' },
+          { jno: 'J5', jname: '机车厂', city: '唐山' },
+          { jno: 'J6', jname: '无线电厂', city: '常州' },
+          { jno: 'J7', jname: '半导体厂', city: '南京' }
+        ]
+      },
+      spj: {
+        label: 'spj（供应情况表 · 真题库）',
+        desc: '武大期中/期末真题高频表：供货明细',
+        columns: ['sno', 'pno', 'jno', 'qty'],
+        colHints: { sno: '供应商号', pno: '零件号', jno: '工程号', qty: '供应数量' },
+        rows: [
+          { sno: 'S1', pno: 'P1', jno: 'J1', qty: 200 },
+          { sno: 'S1', pno: 'P1', jno: 'J3', qty: 100 },
+          { sno: 'S1', pno: 'P1', jno: 'J4', qty: 700 },
+          { sno: 'S1', pno: 'P2', jno: 'J2', qty: 100 },
+          { sno: 'S2', pno: 'P3', jno: 'J1', qty: 400 },
+          { sno: 'S2', pno: 'P3', jno: 'J2', qty: 200 },
+          { sno: 'S2', pno: 'P3', jno: 'J4', qty: 500 },
+          { sno: 'S2', pno: 'P3', jno: 'J5', qty: 400 },
+          { sno: 'S2', pno: 'P5', jno: 'J1', qty: 400 },
+          { sno: 'S2', pno: 'P5', jno: 'J2', qty: 100 },
+          { sno: 'S3', pno: 'P1', jno: 'J1', qty: 200 },
+          { sno: 'S3', pno: 'P3', jno: 'J1', qty: 200 },
+          { sno: 'S4', pno: 'P5', jno: 'J1', qty: 100 },
+          { sno: 'S4', pno: 'P6', jno: 'J3', qty: 300 },
+          { sno: 'S4', pno: 'P6', jno: 'J4', qty: 200 },
+          { sno: 'S5', pno: 'P2', jno: 'J4', qty: 100 },
+          { sno: 'S5', pno: 'P3', jno: 'J1', qty: 200 },
+          { sno: 'S5', pno: 'P6', jno: 'J2', qty: 200 },
+          { sno: 'S5', pno: 'P6', jno: 'J4', qty: 500 }
+        ]
+      }
+    };
+
+    // =========================================================
+    // 2. Lightweight In-Browser SQL Engine
+    // =========================================================
+    function splitTopLevel(str, sep) {
+      const res = [];
+      let cur = '';
+      let depth = 0;
+      let quote = null;
+      const sepLen = sep.length;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str[i];
+        if (quote) {
+          cur += ch;
+          if (ch === quote && str[i - 1] !== '\\') quote = null;
+          continue;
+        }
+        if (ch === "'" || ch === '"') {
+          quote = ch;
+          cur += ch;
+          continue;
+        }
+        if (ch === '(') { depth++; cur += ch; continue; }
+        if (ch === ')') { depth--; cur += ch; continue; }
+        if (depth === 0) {
+          if (sep === ',' && ch === ',') {
+            res.push(cur.trim());
+            cur = '';
+            continue;
+          }
+          if (sep !== ',') {
+            const slice = str.slice(i, i + sepLen);
+            const before = i === 0 ? ' ' : str[i - 1];
+            const after = i + sepLen >= str.length ? ' ' : str[i + sepLen];
+            if (slice.toUpperCase() === sep.toUpperCase() && /[\s(]/.test(before) && /[\s(]/.test(after)) {
+              res.push(cur.trim());
+              cur = '';
+              i += sepLen - 1;
+              continue;
+            }
+          }
+        }
+        cur += ch;
+      }
+      if (cur.trim()) res.push(cur.trim());
+      return res;
+    }
+
+    function stripComments(sql) {
+      return sql
+        .replace(/--[^\n]*/g, '')
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .trim()
+        .replace(/;+\s*$/, '')
+        .trim();
+    }
+
+    function resolveVal(expr, row) {
+      expr = expr.trim();
+      if (/^NULL$/i.test(expr)) return null;
+      if ((expr.startsWith("'") && expr.endsWith("'")) || (expr.startsWith('"') && expr.endsWith('"'))) {
+        return expr.slice(1, -1);
+      }
+      if (/^-?\d+(\.\d+)?$/.test(expr)) {
+        return Number(expr);
+      }
+      // Simple arithmetic: a * b, a + b, a - b, a / b
+      if (/[+\-*/]/.test(expr) && !/^[a-zA-Z0-9_.]+$/.test(expr)) {
+        const arithMatch = expr.match(/^([a-zA-Z0-9_.]+|\d+(?:\.\d+)?)\s*([+\-*/])\s*([a-zA-Z0-9_.]+|\d+(?:\.\d+)?)$/);
+        if (arithMatch) {
+          const l = Number(resolveVal(arithMatch[1], row));
+          const r = Number(resolveVal(arithMatch[3], row));
+          const op = arithMatch[2];
+          if (isNaN(l) || isNaN(r)) return null;
+          if (op === '+') return l + r;
+          if (op === '-') return l - r;
+          if (op === '*') return l * r;
+          if (op === '/') return r === 0 ? null : Number((l / r).toFixed(2));
+        }
+      }
+      // Direct match (exact or alias.col or col)
+      if (Object.prototype.hasOwnProperty.call(row, expr)) return row[expr];
+      const lower = expr.toLowerCase();
+      for (const k of Object.keys(row)) {
+        if (k.toLowerCase() === lower) return row[k];
+      }
+      if (expr.includes('.')) {
+        const [, col] = expr.split('.');
+        const colLower = col.toLowerCase();
+        for (const k of Object.keys(row)) {
+          if (k.toLowerCase() === colLower || k.toLowerCase().endsWith('.' + colLower)) return row[k];
+        }
+      } else {
+        for (const k of Object.keys(row)) {
+          if (k.toLowerCase().endsWith('.' + lower)) return row[k];
+        }
+      }
+      return undefined;
+    }
+
+    function evalCondition(cond, row, aggRow) {
+      cond = cond.trim();
+      if (!cond) return true;
+
+      // Strip wrapping parens if they wrap the whole expression
+      while (cond.startsWith('(') && cond.endsWith(')')) {
+        let depth = 0, wraps = true, q = null;
+        for (let i = 0; i < cond.length - 1; i++) {
+          const ch = cond[i];
+          if (q) { if (ch === q) q = null; continue; }
+          if (ch === "'" || ch === '"') { q = ch; continue; }
+          if (ch === '(') depth++;
+          if (ch === ')') depth--;
+          if (depth === 0) { wraps = false; break; }
+        }
+        if (wraps) cond = cond.slice(1, -1).trim();
+        else break;
+      }
+
+      // Split by OR first (lower precedence)
+      const orParts = splitTopLevel(cond, 'OR');
+      if (orParts.length > 1) {
+        return orParts.some(p => evalCondition(p, row, aggRow));
+      }
+
+      // Split by AND (keep BETWEEN x AND y intact)
+      const andParts = [];
+      let cur = '';
+      let depth = 0, q = null;
+      const tokens = cond.match(/'[^']*'|"[^"]*"|\(|\)|\bBETWEEN\b|\bAND\b|[^\s()]+|\s+/gi) || [];
+      let betweenPending = false;
+      for (let i = 0; i < tokens.length; i++) {
+        const t = tokens[i];
+        if (t === '(') depth++;
+        else if (t === ')') depth--;
+        if (depth === 0 && /^BETWEEN$/i.test(t)) {
+          betweenPending = true;
+          cur += t;
+          continue;
+        }
+        if (depth === 0 && /^AND$/i.test(t)) {
+          if (betweenPending) {
+            betweenPending = false;
+            cur += t;
+            continue;
+          }
+          andParts.push(cur.trim());
+          cur = '';
+          continue;
+        }
+        cur += t;
+      }
+      if (cur.trim()) andParts.push(cur.trim());
+      if (andParts.length > 1) {
+        return andParts.every(p => evalCondition(p, row, aggRow));
+      }
+
+      const target = aggRow || row;
+      const getVal = (e) => {
+        e = e.trim();
+        if (aggRow) {
+          const fnMatch = e.match(/^(COUNT|SUM|AVG|MAX|MIN)\s*\(\s*([^)]+)\s*\)$/i);
+          if (fnMatch) return evalAggregate(fnMatch[1].toUpperCase(), fnMatch[2].trim(), aggRow.__group);
+        }
+        return resolveVal(e, target);
+      };
+
+      // IS NULL / IS NOT NULL
+      let m = cond.match(/^(.+?)\s+IS\s+NOT\s+NULL$/i);
+      if (m) {
+        const v = getVal(m[1]);
+        return v !== null && v !== undefined;
+      }
+      m = cond.match(/^(.+?)\s+IS\s+NULL$/i);
+      if (m) {
+        const v = getVal(m[1]);
+        return v === null || v === undefined;
+      }
+
+      // BETWEEN
+      m = cond.match(/^(.+?)\s+(NOT\s+)?BETWEEN\s+(.+?)\s+AND\s+(.+)$/i);
+      if (m) {
+        const v = getVal(m[1]);
+        const lo = getVal(m[3]);
+        const hi = getVal(m[4]);
+        if (v === null || v === undefined) return false;
+        const ok = v >= lo && v <= hi;
+        return m[2] ? !ok : ok;
+      }
+
+      // IN / NOT IN (supports both value lists and SELECT subqueries!)
+      m = cond.match(/^(.+?)\s+(NOT\s+)?IN\s*\((.+)\)$/i);
+      if (m) {
+        const v = getVal(m[1]);
+        const inner = m[3].trim();
+        let list = [];
+        if (/^SELECT\b/i.test(inner)) {
+          const subRes = runSQL(inner);
+          if (subRes.kind !== 'ok') throw new Error('子查询语法错误：' + (subRes.message || ''));
+          const col0 = subRes.columns[0];
+          list = subRes.rows.map(r => r[col0]);
+        } else {
+          list = splitTopLevel(inner, ',').map(x => resolveVal(x, target));
+        }
+        const ok = list.some(item => item === v);
+        return m[2] ? !ok : ok;
+      }
+
+      // LIKE / NOT LIKE
+      m = cond.match(/^(.+?)\s+(NOT\s+)?LIKE\s+(.+)$/i);
+      if (m) {
+        const v = getVal(m[1]);
+        const pat = String(getVal(m[3]) ?? '');
+        if (v === null || v === undefined) return false;
+        const escaped = pat.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/%/g, '.*').replace(/_/g, '.');
+        const re = new RegExp('^' + escaped + '$', 'i');
+        const ok = re.test(String(v));
+        return m[2] ? !ok : ok;
+      }
+
+      // Comparison operators
+      m = cond.match(/^(.+?)\s*(!=|<>|<=|>=|=|<|>)\s*(.+)$/);
+      if (m) {
+        const l = getVal(m[1]);
+        const op = m[2];
+        const r = getVal(m[3]);
+        if (l === undefined) throw new Error(`找不到字段「${m[1].trim()}」，请检查拼写是否与表结构一致。`);
+        if (l === null || r === null) return false;
+        if (op === '=') return l == r;
+        if (op === '!=' || op === '<>') return l != r;
+        if (op === '<') return l < r;
+        if (op === '<=') return l <= r;
+        if (op === '>') return l > r;
+        if (op === '>=') return l >= r;
+      }
+
+      throw new Error(`无法理解筛选条件「${cond}」，请检查运算符或引号是否成对。`);
+    }
+
+    function evalAggregate(fn, arg, groupRows) {
+      if (fn === 'COUNT') {
+        if (arg === '*') return groupRows.length;
+        if (/^DISTINCT\s+/i.test(arg)) {
+          const inner = arg.replace(/^DISTINCT\s+/i, '').trim();
+          const vals = groupRows.map(r => resolveVal(inner, r)).filter(v => v !== null && v !== undefined);
+          return new Set(vals).size;
+        }
+        return groupRows.map(r => resolveVal(arg, r)).filter(v => v !== null && v !== undefined).length;
+      }
+      const nums = groupRows
+        .map(r => resolveVal(arg, r))
+        .filter(v => v !== null && v !== undefined && !isNaN(Number(v)))
+        .map(Number);
+      if (nums.length === 0) return null;
+      if (fn === 'SUM') return Number(nums.reduce((a, b) => a + b, 0).toFixed(2));
+      if (fn === 'AVG') return Number((nums.reduce((a, b) => a + b, 0) / nums.length).toFixed(2));
+      if (fn === 'MAX') return Math.max(...nums);
+      if (fn === 'MIN') return Math.min(...nums);
+      return null;
+    }
+
+    function runSQL(rawSql) {
+      const sql = stripComments(rawSql);
+      if (!sql) return { kind: 'error', message: '请输入一条 SQL 语句后再点击运行。' };
+
+      // Friendly messages for DML/DDL
+      if (/^(INSERT|UPDATE|DELETE|CREATE|DROP|ALTER|GRANT|REVOKE)\b/i.test(sql)) {
+        const kw = sql.match(/^(\w+)/)[1].toUpperCase();
+        if (kw === 'DELETE' && !/\bWHERE\b/i.test(sql)) {
+          return {
+            kind: 'error',
+            message: '危险提醒：你的 DELETE 语句没有写 WHERE 条件，在真实数据库中这会清空整张表！练习器已为你拦截。'
+          };
+        }
+        if (kw === 'UPDATE' && !/\bWHERE\b/i.test(sql)) {
+          return {
+            kind: 'error',
+            message: '危险提醒：你的 UPDATE 语句没有写 WHERE 条件，在真实数据库中这会修改整张表的每一行！练习器已为你拦截。'
+          };
+        }
+        return {
+          kind: 'info',
+          message: `语法已识别（${kw}）：为了保证你的三张练习表数据始终干净，本页面沙盒只执行查询（SELECT）。实际数据库中，这条 ${kw} 语句会修改表结构或数据。`
+        };
+      }
+
+      if (!/^SELECT\b/i.test(sql)) {
+        return { kind: 'error', message: '查询语句需要以 SELECT 开头。例如：SELECT * FROM menu;' };
+      }
+
+      // Parse clauses using top-level regex matchers
+      const flat = sql.replace(/\s+/g, ' ');
+      const clauseRegex = /\b(SELECT|FROM|WHERE|GROUP BY|HAVING|ORDER BY|LIMIT)\b/gi;
+      const matches = [];
+      let m;
+      while ((m = clauseRegex.exec(flat)) !== null) {
+        // Ignore keywords inside quotes or parentheses
+        const before = flat.slice(0, m.index);
+        const sq = (before.match(/'/g) || []).length;
+        const dq = (before.match(/"/g) || []).length;
+        const op = (before.match(/\(/g) || []).length;
+        const cl = (before.match(/\)/g) || []).length;
+        if (sq % 2 === 1 || dq % 2 === 1 || op > cl) continue;
+        matches.push({ kw: m[1].toUpperCase(), start: m.index, end: m.index + m[1].length });
+      }
+
+      const clauses = {};
+      for (let i = 0; i < matches.length; i++) {
+        const cur = matches[i];
+        const nextStart = i + 1 < matches.length ? matches[i + 1].start : flat.length;
+        clauses[cur.kw] = flat.slice(cur.end, nextStart).trim();
+      }
+
+      if (!clauses['FROM']) {
+        return { kind: 'error', message: '缺少 FROM 子句。你需要告诉数据库从哪张表查询，例如：SELECT * FROM menu;' };
+      }
+
+      let selectStr = clauses['SELECT'] || '';
+      let isDistinct = false;
+      if (/^DISTINCT\s+/i.test(selectStr)) {
+        isDistinct = true;
+        selectStr = selectStr.replace(/^DISTINCT\s+/i, '').trim();
+      }
+      if (!selectStr) {
+        return { kind: 'error', message: 'SELECT 后面不能为空，请填写列名或 *。' };
+      }
+
+      // Parse FROM + JOINs
+      const fromStr = clauses['FROM'];
+      const joinRe = /\b(INNER\s+JOIN|LEFT\s+OUTER\s+JOIN|LEFT\s+JOIN|JOIN)\b/gi;
+      const joinParts = [];
+      let lastIdx = 0, jm;
+      while ((jm = joinRe.exec(fromStr)) !== null) {
+        joinParts.push({ type: joinParts.length === 0 ? 'BASE' : lastType, text: fromStr.slice(lastIdx, jm.index).trim() });
+        var lastType = jm[1].toUpperCase().replace(/\s+/g, ' ');
+        lastIdx = jm.index + jm[0].length;
+      }
+      joinParts.push({ type: joinParts.length === 0 ? 'BASE' : lastType, text: fromStr.slice(lastIdx).trim() });
+
+      const parseTableRef = (txt) => {
+        const pm = txt.match(/^([a-zA-Z0-9_]+)(?:\s+(?:AS\s+)?([a-zA-Z0-9_]+))?$/i);
+        if (!pm) throw new Error(`无法解析表名「${txt}」。`);
+        const name = pm[1].toLowerCase();
+        if (!DB[name]) throw new Error(`找不到数据表「${pm[1]}」。当前可用的表有：menu、customers、orders 以及武大真题库 s、p、j、spj。`);
+        return { name, alias: pm[2] || name };
+      };
+
+      const commaTables = splitTopLevel(joinParts[0].text, ',');
+      const baseRef = parseTableRef(commaTables[0]);
+      let workingRows = DB[baseRef.name].rows.map(r => {
+        const out = {};
+        for (const c of DB[baseRef.name].columns) {
+          out[`${baseRef.alias}.${c}`] = r[c];
+          if (!(c in out)) out[c] = r[c];
+        }
+        return out;
+      });
+      const joinedColsMeta = [{ table: baseRef.name, alias: baseRef.alias, cols: DB[baseRef.name].columns }];
+      for (let ci = 1; ci < commaTables.length; ci++) {
+        const nextRef = parseTableRef(commaTables[ci]);
+        const nextRows = [];
+        for (const lRow of workingRows) {
+          for (const rRaw of DB[nextRef.name].rows) {
+            const combined = { ...lRow };
+            for (const c of DB[nextRef.name].columns) {
+              combined[`${nextRef.alias}.${c}`] = rRaw[c];
+              if (!(c in combined)) combined[c] = rRaw[c];
+            }
+            nextRows.push(combined);
+          }
+        }
+        workingRows = nextRows;
+        joinedColsMeta.push({ table: nextRef.name, alias: nextRef.alias, cols: DB[nextRef.name].columns });
+      }
+
+      for (let i = 1; i < joinParts.length; i++) {
+        const jp = joinParts[i];
+        const onMatch = jp.text.match(/^(.+?)\s+ON\s+(.+)$/i);
+        if (!onMatch) throw new Error(`JOIN 语句缺少 ON 连接条件：「${jp.text}」。`);
+        const rightRef = parseTableRef(onMatch[1].trim());
+        const onCond = onMatch[2].trim();
+        const rightRows = DB[rightRef.name].rows;
+        const isLeft = jp.type.startsWith('LEFT');
+        const nextRows = [];
+
+        for (const lRow of workingRows) {
+          let matched = false;
+          for (const rRaw of rightRows) {
+            const combined = { ...lRow };
+            for (const c of DB[rightRef.name].columns) {
+              combined[`${rightRef.alias}.${c}`] = rRaw[c];
+              if (!(c in combined)) combined[c] = rRaw[c];
+            }
+            if (evalCondition(onCond, combined)) {
+              matched = true;
+              nextRows.push(combined);
+            }
+          }
+          if (!matched && isLeft) {
+            const combined = { ...lRow };
+            for (const c of DB[rightRef.name].columns) {
+              combined[`${rightRef.alias}.${c}`] = null;
+              if (!(c in combined)) combined[c] = null;
+            }
+            nextRows.push(combined);
+          }
+        }
+        workingRows = nextRows;
+        joinedColsMeta.push({ table: rightRef.name, alias: rightRef.alias, cols: DB[rightRef.name].columns });
+      }
+
+      // WHERE
+      if (clauses['WHERE']) {
+        workingRows = workingRows.filter(r => evalCondition(clauses['WHERE'], r));
+      }
+
+      // Parse SELECT items
+      const rawSelectItems = splitTopLevel(selectStr, ',');
+      const selectItems = rawSelectItems.map(item => {
+        const aliasMatch = item.match(/^(.+?)\s+(?:AS\s+)(?:'([^']+)'|"([^"]+)"|([^\s]+))$/i);
+        if (aliasMatch) {
+          return { expr: aliasMatch[1].trim(), alias: aliasMatch[2] || aliasMatch[3] || aliasMatch[4] };
+        }
+        // Implicit alias only if single expression followed by identifier (avoid matching *)
+        if (!item.includes('(') && !/\s+/.test(item.trim())) {
+          return { expr: item.trim(), alias: null };
+        }
+        return { expr: item.trim(), alias: null };
+      });
+
+      const hasAgg = selectItems.some(it => /^(COUNT|SUM|AVG|MAX|MIN)\s*\(/i.test(it.expr));
+      const hasGroupBy = Boolean(clauses['GROUP BY']);
+
+      let outputCols = [];
+      let outputRows = [];
+      let sortContextRows = [];
+
+      if (hasGroupBy || hasAgg) {
+        const groupExprs = hasGroupBy ? splitTopLevel(clauses['GROUP BY'], ',') : [];
+        const groups = new Map();
+        if (hasGroupBy) {
+          for (const r of workingRows) {
+            const keyVals = groupExprs.map(ge => resolveVal(ge, r));
+            const key = JSON.stringify(keyVals);
+            if (!groups.has(key)) groups.set(key, { keyVals, rows: [] });
+            groups.get(key).rows.push(r);
+          }
+        } else {
+          groups.set('__all__', { keyVals: [], rows: workingRows });
+        }
+
+        const projectedList = [];
+        for (const g of groups.values()) {
+          const sample = g.rows[0] || {};
+          const aggRow = { ...sample, __group: g.rows };
+          const proj = {};
+          const colNames = [];
+
+          for (const it of selectItems) {
+            const fnMatch = it.expr.match(/^(COUNT|SUM|AVG|MAX|MIN)\s*\(\s*([^)]+)\s*\)$/i);
+            const label = it.alias || it.expr;
+            if (fnMatch) {
+              const val = evalAggregate(fnMatch[1].toUpperCase(), fnMatch[2].trim(), g.rows);
+              proj[label] = val;
+              aggRow[label] = val;
+              colNames.push(label);
+            } else {
+              const val = resolveVal(it.expr, sample);
+              if (val === undefined && g.rows.length > 0) {
+                throw new Error(`找不到字段「${it.expr}」，请检查拼写。`);
+              }
+              proj[label] = val === undefined ? null : val;
+              aggRow[label] = proj[label];
+              colNames.push(label);
+            }
+          }
+
+          if (clauses['HAVING']) {
+            if (!evalCondition(clauses['HAVING'], sample, aggRow)) continue;
+          }
+
+          outputCols = colNames;
+          projectedList.push({ proj, ctx: aggRow });
+        }
+        outputRows = projectedList.map(x => x.proj);
+        sortContextRows = projectedList.map(x => x.ctx);
+      } else {
+        // Non-grouped SELECT
+        const colNames = [];
+        const expandedItems = [];
+        for (const it of selectItems) {
+          if (it.expr === '*') {
+            if (joinedColsMeta.length === 1) {
+              for (const c of joinedColsMeta[0].cols) {
+                expandedItems.push({ expr: `${joinedColsMeta[0].alias}.${c}`, label: c });
+              }
+            } else {
+              for (const tm of joinedColsMeta) {
+                for (const c of tm.cols) {
+                  expandedItems.push({ expr: `${tm.alias}.${c}`, label: `${tm.alias}.${c}` });
+                }
+              }
+            }
+          } else {
+            const colLabel = it.alias || (it.expr.includes('.') ? it.expr.split('.')[1] : it.expr);
+            expandedItems.push({ expr: it.expr, label: colLabel });
+          }
+        }
+        outputCols = expandedItems.map(x => x.label);
+
+        outputRows = workingRows.map((r, idx) => {
+          const proj = {};
+          for (const ei of expandedItems) {
+            const v = resolveVal(ei.expr, r);
+            if (v === undefined) throw new Error(`找不到字段「${ei.expr}」，请检查拼写是否正确。`);
+            proj[ei.label] = v;
+          }
+          sortContextRows[idx] = { ...r, ...proj };
+          return proj;
+        });
+      }
+
+      // DISTINCT
+      if (isDistinct) {
+        const seen = new Set();
+        const uniqRows = [];
+        const uniqCtx = [];
+        for (let i = 0; i < outputRows.length; i++) {
+          const k = JSON.stringify(outputRows[i]);
+          if (!seen.has(k)) {
+            seen.add(k);
+            uniqRows.push(outputRows[i]);
+            uniqCtx.push(sortContextRows[i]);
+          }
+        }
+        outputRows = uniqRows;
+        sortContextRows = uniqCtx;
+      }
+
+      // ORDER BY
+      if (clauses['ORDER BY']) {
+        const orderItems = splitTopLevel(clauses['ORDER BY'], ',').map(p => {
+          const om = p.match(/^(.+?)(?:\s+(ASC|DESC))?$/i);
+          return { expr: om[1].trim(), dir: (om[2] || 'ASC').toUpperCase() };
+        });
+        const indexed = outputRows.map((row, i) => ({ row, ctx: sortContextRows[i] || row }));
+        indexed.sort((a, b) => {
+          for (const oi of orderItems) {
+            const va = resolveVal(oi.expr, a.ctx);
+            const vb = resolveVal(oi.expr, b.ctx);
+            if (va === vb) continue;
+            if (va === null || va === undefined) return 1;
+            if (vb === null || vb === undefined) return -1;
+            const cmp = typeof va === 'number' && typeof vb === 'number'
+              ? va - vb
+              : String(va).localeCompare(String(vb), 'zh-CN');
+            return oi.dir === 'DESC' ? -cmp : cmp;
+          }
+          return 0;
+        });
+        outputRows = indexed.map(x => x.row);
+      }
+
+      // LIMIT
+      if (clauses['LIMIT']) {
+        const lm = clauses['LIMIT'].match(/^(\d+)(?:\s+OFFSET\s+(\d+))?$/i);
+        if (!lm) throw new Error(`LIMIT 参数格式不正确：「${clauses['LIMIT']}」，请输入数字，例如 LIMIT 5。`);
+        const limit = Number(lm[1]);
+        const offset = Number(lm[2] || 0);
+        outputRows = outputRows.slice(offset, offset + limit);
+      }
+
+      return { kind: 'ok', columns: outputCols, rows: outputRows };
+    }
+
+    function safeRunSQL(sql) {
+      try {
+        return runSQL(sql);
+      } catch (err) {
+        return { kind: 'error', message: err.message || '执行失败，请检查 SQL 语法。' };
+      }
+    }
+
+    // Syntax highlighting helper
+    function highlightSQL(code) {
+      const escaped = code
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+      return escaped.replace(
+        /(--[^\n]*|'[^']*'|\b(?:SELECT|FROM|WHERE|AND|OR|NOT|AS|DISTINCT|ORDER|BY|ASC|DESC|LIMIT|OFFSET|GROUP|HAVING|INNER|LEFT|OUTER|JOIN|ON|BETWEEN|IN|LIKE|IS|NULL|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE|PRIMARY|KEY|INT|VARCHAR|DECIMAL|DATE)\b|\b(?:COUNT|SUM|AVG|MAX|MIN)\b|\b\d+(?:\.\d+)?\b)/gi,
+        (match) => {
+          if (match.startsWith('--')) return `<span class="tok-com">${match}</span>`;
+          if (match.startsWith("'")) return `<span class="tok-str">${match}</span>`;
+          if (/^\d/.test(match)) return `<span class="tok-num">${match}</span>`;
+          if (/^(COUNT|SUM|AVG|MAX|MIN)$/i.test(match)) return `<span class="tok-fn">${match}</span>`;
+          return `<span class="tok-kw">${match}</span>`;
+        }
+      );
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderResultTable(columns, rows) {
+      if (!rows || rows.length === 0) {
+        return `<div class="result-msg info">查询成功，但没有符合条件的数据行（0 条结果）。</div>`;
+      }
+      const thead = columns.map(c => `<th>${escapeHtml(c)}</th>`).join('');
+      const tbody = rows.map(r => {
+        const tds = columns.map(c => {
+          const v = r[c];
+          if (v === null || v === undefined) return `<td><span class="null-val">NULL</span></td>`;
+          return `<td>${escapeHtml(v)}</td>`;
+        }).join('');
+        return `<tr>${tds}</tr>`;
+      }).join('');
+      return `<div class="table-wrap" style="margin:0;"><table><thead><tr>${thead}</tr></thead><tbody>${tbody}</tbody></table></div>`;
+    }
+
+    // =========================================================
+    // 3. Lessons Data
+    // =========================================================
+    const LESSONS = [
+      {
+        id: 'intro',
+        num: '1',
+        short: '认识 SQL 与数据库',
+        kicker: '第 1 课 · 破冰入门',
+        title: 'SQL 是什么？用 Excel 一秒看懂数据库',
+        lead: '别被术语吓到：SQL（读作 S-Q-L 或 Sequel）就是你用来向数据库“提问”和“要数据”的普通英语式指令。',
+        examples: [
+          { label: '查看完整菜单', sql: 'SELECT * FROM menu;' },
+          { label: '查看顾客名单', sql: 'SELECT * FROM customers;' },
+          { label: '查看所有订单', sql: 'SELECT * FROM orders;' }
+        ],
+        defaultSql: 'SELECT * FROM menu;',
+        challenge: {
+          prompt: '小试牛刀：请写出一条 SQL，查询 customers 表中的所有数据。',
+          hint: '提示：把示例中的 menu 换成 customers 即可：SELECT * FROM customers;',
+          answerSql: 'SELECT * FROM customers;',
+          check: (res) => res.kind === 'ok' && res.rows.length === 6 && res.columns.includes('vip_level')
+        },
+        renderBody: () => `
+          <div class="card">
+            <h2 style="margin-top:0;">把数据库想象成一个超级 Excel 文件</h2>
+            <p>如果你用过 Excel，其实已经懂了一半的数据库概念：</p>
+            <div class="grid-3">
+              <div class="mini-box">
+                <div class="mini-box-title">数据库 (Database)</div>
+                <p class="mini-box-desc">整个 Excel 文件，比如「星辰咖啡馆数据」。</p>
+              </div>
+              <div class="mini-box">
+                <div class="mini-box-title">数据表 (Table)</div>
+                <p class="mini-box-desc">里面的每一张工作表，比如 <code>menu</code>、<code>customers</code>、<code>orders</code>。</p>
+              </div>
+              <div class="mini-box">
+                <div class="mini-box-title">行与列 (Row / Column)</div>
+                <p class="mini-box-desc"><strong>行</strong>是一条记录（一杯咖啡）；<strong>列</strong>是字段属性（名称、价格）。</p>
+              </div>
+            </div>
+            <div class="callout tip">
+              <strong>为什么不直接用 Excel？</strong> Excel 打开几十万行就会卡顿，而数据库可以轻松管理几千万行数据，并且允许成千上万的人同时安全地查询和修改。
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 style="margin-top:0;">认识本教程的练习数据库：「星辰咖啡馆」</h2>
+            <p>接下来每一课的 SQL 都可以在页面里<strong>真实运行</strong>。点击下方标签切换预览三张表：</p>
+            <div class="tab-bar" id="dbPreviewTabs">
+              <button class="tab-btn active" type="button" data-table="menu">menu (10行)</button>
+              <button class="tab-btn" type="button" data-table="customers">customers (6行)</button>
+              <button class="tab-btn" type="button" data-table="orders">orders (10行)</button>
+            </div>
+            <div id="dbPreviewContent"></div>
+          </div>
+
+          <div class="card">
+            <h2 style="margin-top:0;">三条新手最放心的规则</h2>
+            <ul>
+              <li><strong>关键字不区分大小写</strong>：<code>SELECT</code> 和 <code>select</code> 效果完全一样，习惯上关键字大写更易读。</li>
+              <li><strong>结尾习惯加分号 <code>;</code></strong>：表示“这句话说完了”。</li>
+              <li><strong>多行排版没关系</strong>：换行和缩进不会影响执行，怎么清爽怎么写。</li>
+            </ul>
+          </div>
+        `
+      },
+      {
+        id: 'select',
+        num: '2',
+        short: 'SELECT 基础查询',
+        kicker: '第 2 课 · 读出数据',
+        title: 'SELECT：从表里精确拿出你想要的列',
+        lead: '日常 90% 的数据分析工作都从 SELECT 开始。学会挑列、起别名、去重、排序和限制条数，你就能完成基础报表。',
+        examples: [
+          { label: '只查名称和价格', sql: 'SELECT name, price FROM menu;' },
+          { label: '给列起中文别名', sql: "SELECT name AS '饮品名', price AS '售价' FROM menu;" },
+          { label: '查看有哪些分类(去重)', sql: 'SELECT DISTINCT category FROM menu;' },
+          { label: '按价格从高到低前3名', sql: 'SELECT name, price FROM menu\nORDER BY price DESC\nLIMIT 3;' }
+        ],
+        defaultSql: 'SELECT name, category, price\nFROM menu\nORDER BY price DESC\nLIMIT 5;',
+        challenge: {
+          prompt: '小试牛刀：查出 menu 表中热量（calories）最低的 3 款商品，只需显示 name 和 calories 两列。',
+          hint: '提示：使用 ORDER BY calories ASC（升序）并配合 LIMIT 3。',
+          answerSql: 'SELECT name, calories FROM menu ORDER BY calories ASC LIMIT 3;',
+          check: (res) => res.kind === 'ok' && res.rows.length === 3 && res.columns.length === 2 && res.rows[0].name === '茉莉清茶'
+        },
+        renderBody: () => `
+          <div class="card">
+            <h2 style="margin-top:0;">最核心的查询句式</h2>
+            <p>翻译成中文就是：<strong>“从某张表里，挑出这几列”</strong>。</p>
+            <div class="code-block">
+              <div class="code-head"><span>标准语法</span><button class="btn-ghost" type="button" data-copy="SELECT name, price\nFROM menu;">复制</button></div>
+              <pre>${highlightSQL('SELECT name, price\nFROM menu;')}</pre>
+            </div>
+            <div class="grid-2">
+              <div class="mini-box">
+                <div class="mini-box-title"><code>*</code> 代表“全部列”</div>
+                <p class="mini-box-desc">探索数据时很方便，但正式工作中建议明确写出需要的列名，速度更快。</p>
+              </div>
+              <div class="mini-box">
+                <div class="mini-box-title"><code>AS</code> 给列起别名</div>
+                <p class="mini-box-desc">把 <code>price</code> 显示成更易读的 <code>'售价'</code>，不修改原表。</p>
+              </div>
+              <div class="mini-box">
+                <div class="mini-box-title"><code>DISTINCT</code> 去掉重复值</div>
+                <p class="mini-box-desc">放在 <code>SELECT</code> 后面，快速看某一列有哪些不同类别。</p>
+              </div>
+              <div class="mini-box">
+                <div class="mini-box-title"><code>ORDER BY</code> + <code>LIMIT</code></div>
+                <p class="mini-box-desc"><code>ASC</code> 升序（默认），<code>DESC</code> 降序；<code>LIMIT 3</code> 只看前 3 条。</p>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 'where',
+        num: '3',
+        short: 'WHERE 条件筛选',
+        kicker: '第 3 课 · 精准过滤',
+        title: 'WHERE：只留下符合条件的数据行',
+        lead: '如果说 SELECT 决定“要哪几列”，WHERE 就决定“要哪几行”。它相当于 Excel 里的漏斗筛选器。',
+        examples: [
+          { label: '价格大于等于30', sql: 'SELECT name, price FROM menu WHERE price >= 30;' },
+          { label: '咖啡且价格<=28', sql: "SELECT name, price FROM menu\nWHERE category = '咖啡' AND price <= 28;" },
+          { label: '名称包含“拿铁”', sql: "SELECT name, category, price FROM menu\nWHERE name LIKE '%拿铁%';" },
+          { label: '城市为空的顾客', sql: 'SELECT name, city FROM customers\nWHERE city IS NULL;' }
+        ],
+        defaultSql: "SELECT name, category, price\nFROM menu\nWHERE category = '咖啡' AND price <= 30;",
+        challenge: {
+          prompt: '小试牛刀：筛选出 menu 表中所有「有货（in_stock = 1）」且价格在 20 到 30 元之间（含边界）的商品名称和价格。',
+          hint: '提示：使用 WHERE in_stock = 1 AND price BETWEEN 20 AND 30;',
+          answerSql: 'SELECT name, price FROM menu WHERE in_stock = 1 AND price BETWEEN 20 AND 30;',
+          check: (res) => {
+            if (res.kind !== 'ok') return false;
+            const expected = ['美式咖啡', '拿铁咖啡', '抹茶拿铁', '柠檬红茶'];
+            const got = new Set(res.rows.map(r => r.name));
+            return res.rows.length === 4 && expected.every(n => got.has(n));
+          }
+        },
+        renderBody: () => `
+          <div class="card">
+            <h2 style="margin-top:0;">常用筛选运算符速查</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>运算符</th><th>含义</th><th>示例写法</th></tr></thead>
+                <tbody>
+                  <tr><td><code>=</code> / <code>!=</code></td><td>等于 / 不等于（文字要加单引号）</td><td><code>category = '咖啡'</code></td></tr>
+                  <tr><td><code>&gt;</code> <code>&lt;</code> <code>&gt;=</code> <code>&lt;=</code></td><td>大于、小于、大于等于、小于等于</td><td><code>price &gt;= 25</code></td></tr>
+                  <tr><td><code>AND</code> / <code>OR</code></td><td>并且（同时满足）/ 或者（满足其一）</td><td><code>price &lt; 25 OR calories &lt; 100</code></td></tr>
+                  <tr><td><code>BETWEEN a AND b</code></td><td>在 a 和 b 之间（包含两端）</td><td><code>price BETWEEN 20 AND 30</code></td></tr>
+                  <tr><td><code>IN (a, b)</code></td><td>属于列表中的任意一个</td><td><code>city IN ('上海', '北京')</code></td></tr>
+                  <tr><td><code>LIKE '%字%'</code></td><td>模糊匹配，<code>%</code> 代表任意个字符</td><td><code>name LIKE '%拿铁%'</code></td></tr>
+                  <tr><td><code>IS NULL</code></td><td>判断是否为空值（不能用 <code>= NULL</code>）</td><td><code>city IS NULL</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="callout warn">
+              <strong>新手最常踩的两个坑：</strong><br>
+              1. 文本值必须用英文单引号包起来（如 <code>'上海'</code>），数字不要加引号。<br>
+              2. 判断“有没有填”必须写 <code>IS NULL</code>，写 <code>= NULL</code> 永远查不出结果。
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 'groupby',
+        num: '4',
+        short: '聚合与 GROUP BY 分组',
+        kicker: '第 4 课 · 汇总统计',
+        title: 'GROUP BY 与聚合函数：做出分类统计报表',
+        lead: '老板不会问“第 5 杯咖啡多少钱”，他会问“每个品类各有多少种商品、平均多少钱”。这就是聚合与分组的威力。',
+        examples: [
+          { label: '菜单总数与均价', sql: 'SELECT COUNT(*) AS total, AVG(price) AS avg_price\nFROM menu;' },
+          { label: '按品类统计数量与均价', sql: 'SELECT category, COUNT(*) AS cnt, AVG(price) AS avg_price\nFROM menu\nGROUP BY category;' },
+          { label: '只看均价>25的品类', sql: 'SELECT category, AVG(price) AS avg_price\nFROM menu\nGROUP BY category\nHAVING AVG(price) > 25;' }
+        ],
+        defaultSql: 'SELECT category, COUNT(*) AS cnt, AVG(price) AS avg_price, MAX(price) AS max_price\nFROM menu\nGROUP BY category;',
+        challenge: {
+          prompt: '小试牛刀：按订单状态（status）分组，统计每种状态各有多少笔订单（用 COUNT(*) 命名为 cnt）。',
+          hint: '提示：SELECT status, COUNT(*) AS cnt FROM orders GROUP BY status;',
+          answerSql: 'SELECT status, COUNT(*) AS cnt FROM orders GROUP BY status;',
+          check: (res) => {
+            if (res.kind !== 'ok' || res.rows.length !== 3) return false;
+            const done = res.rows.find(r => r.status === '已完成');
+            return done && (done.cnt === 8 || done['COUNT(*)'] === 8);
+          }
+        },
+        renderBody: () => `
+          <div class="card">
+            <h2 style="margin-top:0;">五大聚合函数（把多行压成一行）</h2>
+            <div class="grid-3">
+              <div class="mini-box"><div class="mini-box-title"><code>COUNT(*)</code></div><p class="mini-box-desc">数一共有多少行</p></div>
+              <div class="mini-box"><div class="mini-box-title"><code>SUM(列)</code></div><p class="mini-box-desc">求和（比如总杯数）</p></div>
+              <div class="mini-box"><div class="mini-box-title"><code>AVG(列)</code></div><p class="mini-box-desc">求平均值（比如均价）</p></div>
+              <div class="mini-box"><div class="mini-box-title"><code>MAX(列)</code></div><p class="mini-box-desc">找最大值（最贵）</p></div>
+              <div class="mini-box"><div class="mini-box-title"><code>MIN(列)</code></div><p class="mini-box-desc">找最小值（最便宜）</p></div>
+              <div class="mini-box"><div class="mini-box-title"><code>HAVING</code></div><p class="mini-box-desc">专门筛选分组后的结果</p></div>
+            </div>
+            <div class="callout">
+              <strong>WHERE 和 HAVING 怎么区分？</strong><br>
+              <code>WHERE</code> 在<strong>分组前</strong>过滤原始行；<code>HAVING</code> 在<strong>分组后</strong>过滤汇总结果。记住一句话：<strong>条件里有 COUNT/SUM/AVG 就放 HAVING</strong>。
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 style="margin-top:0;">Bonus：SQL 的「书写顺序」vs「实际执行顺序」</h2>
+            <p>点下面两个按钮切换对比，理解之后你就彻底明白为什么 <code>WHERE</code> 里不能用别名或聚合函数了：</p>
+            <div class="exec-toggle" id="execToggle">
+              <button type="button" class="active" data-mode="write">书写顺序</button>
+              <button type="button" data-mode="run">数据库实际执行顺序</button>
+            </div>
+            <div class="flow-list" id="execFlow"></div>
+          </div>
+        `
+      },
+      {
+        id: 'join',
+        num: '5',
+        short: 'JOIN 多表关联',
+        kicker: '第 5 课 · 核心飞跃',
+        title: 'JOIN：把分散在多张表里的信息拼在一起',
+        lead: 'orders 表里只存了 customer_id = 101 和 menu_id = 2，想知道“林晓明买了哪杯咖啡”，就需要用 JOIN 搭桥。',
+        examples: [
+          { label: '订单+顾客姓名', sql: 'SELECT o.id, c.name, o.quantity, o.status\nFROM orders o\nINNER JOIN customers c ON o.customer_id = c.id;' },
+          { label: '三表关联看完整订单', sql: "SELECT o.id, c.name AS customer, m.name AS drink, o.quantity, m.price * o.quantity AS total\nFROM orders o\nINNER JOIN customers c ON o.customer_id = c.id\nINNER JOIN menu m ON o.menu_id = m.id\nWHERE o.status = '已完成';" },
+          { label: 'LEFT JOIN 保留所有菜单', sql: 'SELECT m.name, o.id AS order_id, o.quantity\nFROM menu m\nLEFT JOIN orders o ON m.id = o.menu_id;' }
+        ],
+        defaultSql: 'SELECT o.id, c.name AS customer, m.name AS drink, o.quantity, o.status\nFROM orders o\nINNER JOIN customers c ON o.customer_id = c.id\nINNER JOIN menu m ON o.menu_id = m.id;',
+        challenge: {
+          prompt: '小试牛刀：使用 INNER JOIN 关联 orders 和 menu 表，查出「每笔订单的商品名称（m.name）」以及「购买数量（o.quantity）」，共返回 10 行。',
+          hint: '提示：SELECT m.name, o.quantity FROM orders o INNER JOIN menu m ON o.menu_id = m.id;',
+          answerSql: 'SELECT m.name, o.quantity FROM orders o INNER JOIN menu m ON o.menu_id = m.id;',
+          check: (res) => res.kind === 'ok' && res.rows.length === 10 && res.columns.length === 2
+        },
+        renderBody: () => `
+          <div class="card">
+            <h2 style="margin-top:0;">两种最常用的 JOIN（先掌握这两个就够用 90%）</h2>
+            <div class="join-cards">
+              <div class="join-card">
+                <svg viewBox="0 0 180 96" width="160" aria-label="INNER JOIN 示意图">
+                  <circle cx="68" cy="48" r="36" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+                  <circle cx="112" cy="48" r="36" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+                  <clipPath id="clipInner"><circle cx="68" cy="48" r="36"/></clipPath>
+                  <circle cx="112" cy="48" r="36" fill="#2563eb" clip-path="url(#clipInner)" opacity="0.85"/>
+                  <text x="50" y="52" font-size="11" fill="#475569" font-weight="700">左表</text>
+                  <text x="112" y="52" font-size="11" fill="#475569" font-weight="700">右表</text>
+                </svg>
+                <div style="font-weight:700;margin-top:4px;">INNER JOIN（内连接）</div>
+                <p style="font-size:13px;margin:4px 0 0;">只保留两边<strong>都能匹配上</strong>的行（交集）。</p>
+              </div>
+              <div class="join-card">
+                <svg viewBox="0 0 180 96" width="160" aria-label="LEFT JOIN 示意图">
+                  <circle cx="68" cy="48" r="36" fill="#2563eb" opacity="0.85" stroke="#1d4ed8" stroke-width="2"/>
+                  <circle cx="112" cy="48" r="36" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+                  <clipPath id="clipLeft"><circle cx="68" cy="48" r="36"/></clipPath>
+                  <circle cx="112" cy="48" r="36" fill="#1d4ed8" clip-path="url(#clipLeft)" opacity="0.95"/>
+                  <text x="48" y="52" font-size="11" fill="#ffffff" font-weight="700">左表</text>
+                  <text x="112" y="52" font-size="11" fill="#475569" font-weight="700">右表</text>
+                </svg>
+                <div style="font-weight:700;margin-top:4px;">LEFT JOIN（左连接）</div>
+                <p style="font-size:13px;margin:4px 0 0;"><strong>保留左表全部行</strong>，右表没匹配上的补 <code>NULL</code>。</p>
+              </div>
+            </div>
+            <p><strong>连接小窍门：</strong>表名太长时，可以在 <code>FROM</code> 或 <code>JOIN</code> 后面跟一个简写别名，比如 <code>orders o</code>、<code>customers c</code>、<code>menu m</code>，之后就可以写 <code>o.customer_id = c.id</code>，清爽又不容易出错！</p>
+          </div>
+        `
+      },
+      {
+        id: 'dml',
+        num: '6',
+        short: '增删改与建表',
+        kicker: '第 6 课 · 写入数据',
+        title: 'INSERT / UPDATE / DELETE 与 CREATE TABLE',
+        lead: '除了“查数据”，SQL 还能建表、插入新商品、改价格和删除记录。这一课掌握写法与防删库铁律。',
+        examples: [
+          { label: '试运行安全拦截(UPDATE)', sql: 'UPDATE menu SET price = 19;' },
+          { label: '试运行安全拦截(DELETE)', sql: 'DELETE FROM menu;' },
+          { label: '查看建表示例(识别)', sql: 'CREATE TABLE coupons (id INT, code VARCHAR(20), discount INT);' }
+        ],
+        defaultSql: "UPDATE menu SET price = 25 WHERE name = '美式咖啡';",
+        challenge: null,
+        renderBody: () => `
+          <div class="card">
+            <h2 style="margin-top:0;">1. 新增一行：INSERT INTO</h2>
+            <div class="code-block">
+              <div class="code-head"><span>插入一款新饮品</span><button class="btn-ghost" type="button" data-copy="INSERT INTO menu (id, name, category, price, calories, in_stock)\nVALUES (11, '燕麦拿铁', '咖啡', 34, 170, 1);">复制</button></div>
+              <pre>${highlightSQL("INSERT INTO menu (id, name, category, price, calories, in_stock)\nVALUES (11, '燕麦拿铁', '咖啡', 34, 170, 1);")}</pre>
+            </div>
+
+            <h2>2. 修改数据：UPDATE</h2>
+            <div class="code-block">
+              <div class="code-head"><span>修改美式咖啡价格</span><button class="btn-ghost" type="button" data-copy="UPDATE menu\nSET price = 25\nWHERE id = 1;">复制</button></div>
+              <pre>${highlightSQL("UPDATE menu\nSET price = 25\nWHERE id = 1;")}</pre>
+            </div>
+
+            <h2>3. 删除数据：DELETE</h2>
+            <div class="code-block">
+              <div class="code-head"><span>删除编号为 11 的记录</span><button class="btn-ghost" type="button" data-copy="DELETE FROM menu\nWHERE id = 11;">复制</button></div>
+              <pre>${highlightSQL("DELETE FROM menu\nWHERE id = 11;")}</pre>
+            </div>
+
+            <div class="callout danger">
+              <strong>保命铁律：</strong>执行 <code>UPDATE</code> 或 <code>DELETE</code> 之前，先用相同的 <code>WHERE</code> 条件跑一遍 <code>SELECT</code>，确认影响到的正是你想改的那几行。千万别忘写 <code>WHERE</code>！
+            </div>
+
+            <h2>4. 创建新表：CREATE TABLE</h2>
+            <div class="code-block">
+              <div class="code-head"><span>建表语法示例</span><button class="btn-ghost" type="button" data-copy="CREATE TABLE coupons (\n  id INT PRIMARY KEY,\n  code VARCHAR(20),\n  discount DECIMAL(5, 2),\n  expire_date DATE\n);">复制</button></div>
+              <pre>${highlightSQL("CREATE TABLE coupons (\n  id INT PRIMARY KEY,\n  code VARCHAR(20),\n  discount DECIMAL(5, 2),\n  expire_date DATE\n);")}</pre>
+            </div>
+            <p>常见字段类型：<code>INT</code>（整数）、<code>DECIMAL</code>（精确小数，适合存钱）、<code>VARCHAR</code>（文字）、<code>DATE</code>（日期）。</p>
+          </div>
+        `
+      },
+      {
+        id: 'lab',
+        num: '7',
+        short: '自由练习场与速查表',
+        kicker: '第 7 课 · 综合实战',
+        title: '自由 SQL 练习场 + 随身速查表',
+        lead: '在这里自由发挥查询「星辰咖啡馆」的三张表，或者用下方速查表随时检索常用语法。',
+        examples: [
+          { label: '上海金卡顾客', sql: "SELECT * FROM customers WHERE city = '上海' AND vip_level = '金卡';" },
+          { label: '各商品总销量', sql: "SELECT m.name, SUM(o.quantity) AS total_qty\nFROM orders o\nINNER JOIN menu m ON o.menu_id = m.id\nWHERE o.status = '已完成'\nGROUP BY m.name\nORDER BY total_qty DESC;" },
+          { label: '从未下单过的商品', sql: 'SELECT m.name, o.id AS order_id\nFROM menu m\nLEFT JOIN orders o ON m.id = o.menu_id\nWHERE o.id IS NULL;' }
+        ],
+        defaultSql: "SELECT m.name, SUM(o.quantity) AS total_qty\nFROM orders o\nINNER JOIN menu m ON o.menu_id = m.id\nWHERE o.status = '已完成'\nGROUP BY m.name\nORDER BY total_qty DESC;",
+        challenge: null,
+        renderBody: () => `
+          <div class="card">
+            <h2 style="margin-top:0;">三张练习表字段速览</h2>
+            <div class="schema-grid">
+              ${Object.entries(DB).map(([k, t]) => `
+                <div class="schema-card">
+                  <div class="schema-name">${k}</div>
+                  <div class="schema-cols">${t.columns.map(c => `${c} <span style="color:#94a3b8;">(${t.colHints[c]})</span>`).join('<br>')}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 style="margin-top:0;">7 天零基础巩固路线</h2>
+            <ol>
+              <li><strong>第 1-2 天：</strong>熟记 <code>SELECT</code>、<code>FROM</code>、<code>WHERE</code>、<code>ORDER BY</code>、<code>LIMIT</code>，完成前 3 课闯关题。</li>
+              <li><strong>第 3-4 天：</strong>攻克 <code>GROUP BY</code>、<code>HAVING</code> 和五大聚合函数，试着回答“每个城市有多少会员”。</li>
+              <li><strong>第 5-6 天：</strong>吃透 <code>INNER JOIN</code> 和 <code>LEFT JOIN</code>，自己写出“哪位顾客消费总额最高”。</li>
+              <li><strong>第 7 天：</strong>在电脑安装 SQLite / DB Browser for SQLite（或使用在线 SQL 平台），导入一份自己的 CSV 表格练手！</li>
+            </ol>
+          </div>
+
+          <div class="card">
+            <h2 style="margin-top:0;">SQL 关键字随身速查表</h2>
+            <input type="text" class="search-input" id="cheatSearch" placeholder="输入关键字搜索，例如：JOIN、排序、去重、NULL...">
+            <div class="cheat-grid" id="cheatGrid"></div>
+          </div>
+        `
+      },
+      {
+        id: 'exam_subquery',
+        num: '8',
+        short: '真题进阶：子查询/否定',
+        kicker: '第 8 课 · 武大期末必考',
+        title: '子查询、NOT IN 与双重 NOT EXISTS（专治大题丢分）',
+        lead: '武大历年期末卷最爱考“没有……的”“同时……的”“全部……的”。学会下面 4 个模板，SQL 大题直接稳拿高分。',
+        examples: [
+          { label: '没提供红色零件的供应商(真题)', sql: "SELECT sno, sname FROM s\nWHERE sno NOT IN (\n  SELECT spj.sno FROM spj, p\n  WHERE spj.pno = p.pno AND p.color = '红'\n);" },
+          { label: '上海厂商供应的零件号(真题)', sql: "SELECT DISTINCT spj.pno FROM s, spj\nWHERE s.sno = spj.sno AND s.city = '上海';" },
+          { label: '没使用天津产零件的工程(真题)', sql: "SELECT jno FROM j\nWHERE jno NOT IN (\n  SELECT spj.jno FROM s, spj\n  WHERE s.sno = spj.sno AND s.city = '天津'\n);" }
+        ],
+        defaultSql: "SELECT sno, sname FROM s\nWHERE sno NOT IN (\n  SELECT spj.sno FROM spj, p\n  WHERE spj.pno = p.pno AND p.color = '红'\n);",
+        challenge: {
+          prompt: '真题小试牛刀：使用 j 表和 spj 表，找出「没有使用天津产零件的工程号（jno）」（提示：S1 和 S4 在天津）。',
+          hint: "提示：SELECT jno FROM j WHERE jno NOT IN (SELECT spj.jno FROM s, spj WHERE s.sno = spj.sno AND s.city = '天津');",
+          answerSql: "SELECT jno FROM j WHERE jno NOT IN (SELECT spj.jno FROM s, spj WHERE s.sno = spj.sno AND s.city = '天津');",
+          check: (res) => {
+            if (res.kind !== 'ok') return false;
+            const got = new Set(res.rows.map(r => r.jno));
+            return ['J5', 'J6', 'J7'].every(x => got.has(x)) && got.size === 3;
+          }
+        },
+        renderBody: () => `
+          <div class="card">
+            <h2 style="margin-top:0;">往年卷 4 大必背 SQL 模板</h2>
+            <div class="callout warn">
+              <strong>考试头号陷阱：</strong>问“没有提供红色零件的供应商”时，<strong>千万不能写</strong> <code>WHERE color != '红'</code>！因为如果 S1 既供应了红螺母又供应了绿螺栓，<code>!= '红'</code> 会把绿螺栓那一行选出来，导致 S1 被错误包含！<strong>必须用 <code>NOT IN</code> 或 <code>NOT EXISTS</code>！</strong>
+            </div>
+            <h3>模板 1：“没有……”（NOT IN / NOT EXISTS）</h3>
+            <div class="code-block">
+              <div class="code-head"><span>19-20 A卷 / 23-24 计科同款</span></div>
+              <pre>SELECT sno, sname FROM s
+WHERE sno NOT IN (
+  SELECT spj.sno FROM spj, p
+  WHERE spj.pno = p.pno AND p.color = '红'
+);</pre>
+            </div>
+            <h3>模板 2：“比某学院任意一个人都大”（&gt; ALL）</h3>
+            <div class="code-block">
+              <div class="code-head"><span>22-23 网安 A卷原题</span></div>
+              <pre>SELECT sno, sname, sage FROM s
+WHERE sdept &lt;&gt; '信息学院'
+  AND sage &gt; ALL (SELECT sage FROM s WHERE sdept = '信息学院');</pre>
+            </div>
+            <h3>模板 3：“选修了全部课程”（双重 NOT EXISTS）</h3>
+            <div class="code-block">
+              <div class="code-head"><span>22-23 计科 A卷原题（背下来就值 5 分！）</span></div>
+              <pre>SELECT s.Name FROM Student s
+WHERE NOT EXISTS (
+  SELECT * FROM Course c
+  WHERE NOT EXISTS (
+    SELECT * FROM SC WHERE SC.SID = s.SID AND SC.CID = c.CID
+  )
+);</pre>
+            </div>
+            <h3>模板 4：“同速度同内存的 PC 对 (i,j)”（自连接）</h3>
+            <div class="code-block">
+              <div class="code-head"><span>22-23 计科 / 23-24 AI 原题</span></div>
+              <pre>SELECT a.model, b.model FROM PC a, PC b
+WHERE a.speed = b.speed AND a.ram = b.ram AND a.model &lt; b.model;</pre>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 'exam_ddl_dcl',
+        num: '9',
+        short: '真题必背：建表/视图/授权/触发器',
+        kicker: '第 9 课 · 往年卷高频 15-20 分',
+        title: 'CREATE TABLE、VIEW、GRANT 与 TRIGGER 模板',
+        lead: '这 4 种语句几乎出现在每一套武大期末卷里，语法非常固定，零基础考前直接背熟这 4 个模板就能拿满分！',
+        examples: [
+          { label: '识别建表语法', sql: "CREATE TABLE student (stuno CHAR(11) PRIMARY KEY, stugen CHAR(1) CHECK (stugen IN ('F','M')), schno CHAR(3) REFERENCES school(schno) ON DELETE CASCADE);" },
+          { label: '识别授权语法', sql: "GRANT DELETE, UPDATE(city) ON s TO U1, U2 WITH GRANT OPTION;" },
+          { label: '识别视图语法', sql: "CREATE VIEW sc_c1 AS SELECT sno, score FROM sc WHERE cno = 'C1';" }
+        ],
+        defaultSql: "GRANT DELETE, UPDATE(city) ON s TO U1, U2 WITH GRANT OPTION;",
+        challenge: null,
+        renderBody: () => `
+          <div class="card">
+            <h2 style="margin-top:0;">1. CREATE TABLE（含三大完整性约束）</h2>
+            <p>考试关键词：<strong>主码 <code>PRIMARY KEY</code></strong>、<strong>非空 <code>NOT NULL</code></strong>、<strong>取值范围 <code>CHECK</code></strong>、<strong>外码级联删除 <code>REFERENCES ... ON DELETE CASCADE</code></strong>。</p>
+            <div class="code-block">
+              <div class="code-head"><span>22-23 网安 A卷原题</span></div>
+              <pre>CREATE TABLE student (
+  stuno   CHAR(11) PRIMARY KEY,
+  stuname VARCHAR(20) NOT NULL,
+  stuage  SMALLINT,
+  stugen  CHAR(1) CHECK (stugen IN ('F', 'M')),
+  schno   CHAR(3),
+  FOREIGN KEY (schno) REFERENCES school(schno) ON DELETE CASCADE
+);</pre>
+            </div>
+            <h2>2. CREATE VIEW + 细粒度 GRANT 授权</h2>
+            <p>考试必考坑：如果题目说“授予 U1 查询<strong>课程 C1</strong> 的成绩权限”或“只看胜者名字”，<strong>不能直接 GRANT 原表</strong>，必须先 <code>CREATE VIEW</code> 筛选行，再对视图授权！如果要“允许转授”，加上 <code>WITH GRANT OPTION</code>。</p>
+            <div class="code-block">
+              <div class="code-head"><span>19-20 A卷 / 22-23 网安 / 23-24 计科通用</span></div>
+              <pre>-- 授予删除和修改特定列，并允许转授：
+GRANT DELETE, UPDATE(city) ON s TO U1, U2 WITH GRANT OPTION;
+
+-- 只授权查看 C1 课程的成绩（先建视图再授权）：
+CREATE VIEW sc_c1 AS SELECT sno, score FROM sc WHERE cno = 'C1';
+GRANT SELECT ON sc_c1 TO U1;</pre>
+            </div>
+            <h2>3. CREATE TRIGGER（触发器标准模板）</h2>
+            <div class="code-block">
+              <div class="code-head"><span>19-20 A卷：status &lt; 0 时将 spj.qty 置 NULL</span></div>
+              <pre>CREATE TRIGGER trg_status_neg
+AFTER UPDATE OF status ON s
+FOR EACH ROW
+WHEN (NEW.status &lt; 0)
+BEGIN
+  UPDATE spj SET qty = NULL WHERE sno = NEW.sno;
+END;</pre>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 'exam_spj_lab',
+        num: '10',
+        short: '真题 SPJ 四表实战',
+        kicker: '第 10 课 · 武大期中/期末原题数据',
+        title: 'S / P / J / SPJ 供应库真实数据演练场',
+        lead: '已把武大 23-24 期中卷第 11 页的真实 S、P、J、SPJ 四张表全部导入浏览器！可以直接运行真题 SQL 并立刻看到结果。',
+        examples: [
+          { label: '供应商S1供货的工程号', sql: "SELECT DISTINCT jno FROM spj WHERE sno = 'S1';" },
+          { label: '工程J2使用的零件名与数量', sql: "SELECT p.pname, spj.qty FROM spj, p WHERE spj.pno = p.pno AND spj.jno = 'J2';" },
+          { label: '各供应商每种零件总供应量', sql: "SELECT sno, pno, SUM(qty) AS total_qty FROM spj GROUP BY sno, pno ORDER BY sno ASC, total_qty DESC;" },
+          { label: '供应商与工程同城的零件号', sql: "SELECT DISTINCT spj.pno FROM spj, s, j WHERE spj.sno = s.sno AND spj.jno = j.jno AND s.city = j.city;" }
+        ],
+        defaultSql: "SELECT sno, pno, SUM(qty) AS total_qty\nFROM spj\nGROUP BY sno, pno\nORDER BY sno ASC, total_qty DESC;",
+        challenge: {
+          prompt: '真题终极挑战：查询工程项目 J2 使用的各种零件名称（pname）和供应数量（qty）。',
+          hint: "提示：SELECT p.pname, spj.qty FROM spj, p WHERE spj.pno = p.pno AND spj.jno = 'J2';",
+          answerSql: "SELECT p.pname, spj.qty FROM spj, p WHERE spj.pno = p.pno AND spj.jno = 'J2';",
+          check: (res) => res.kind === 'ok' && res.rows.length === 4 && res.columns.includes('pname')
+        },
+        renderBody: () => `
+          <div class="card">
+            <h2 style="margin-top:0;">真题四表结构与数据速览</h2>
+            <div class="schema-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+              <div class="schema-card">
+                <div class="schema-name">s（供应商表 · 5行）</div>
+                <div class="schema-cols">sno(号) · sname(名) · status(状态) · city(城市)</div>
+              </div>
+              <div class="schema-card">
+                <div class="schema-name">p（零件表 · 6行）</div>
+                <div class="schema-cols">pno(号) · pname(名) · color(颜色) · weight(重量)</div>
+              </div>
+              <div class="schema-card">
+                <div class="schema-name">j（工程表 · 7行）</div>
+                <div class="schema-cols">jno(号) · jname(名) · city(城市)</div>
+              </div>
+              <div class="schema-card">
+                <div class="schema-name">spj（供应情况表 · 19行）</div>
+                <div class="schema-cols">sno(供应商) · pno(零件) · jno(工程) · qty(数量)</div>
+              </div>
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    const CHEATSHEET = [
+      { kw: 'SELECT ... FROM', cat: '查询', desc: '从指定表中选取列（* 表示全部列）', code: 'SELECT name, price FROM menu;' },
+      { kw: 'AS', cat: '查询', desc: '给列或表起一个更短/更易读的别名', code: "SELECT price AS '售价' FROM menu;" },
+      { kw: 'DISTINCT', cat: '查询', desc: '去掉结果中的重复行', code: 'SELECT DISTINCT category FROM menu;' },
+      { kw: 'WHERE', cat: '筛选', desc: '按条件过滤原始数据行', code: 'SELECT * FROM menu WHERE price > 25;' },
+      { kw: 'AND / OR', cat: '筛选', desc: '组合多个筛选条件（并且 / 或者）', code: "WHERE category = '咖啡' AND in_stock = 1" },
+      { kw: 'BETWEEN ... AND', cat: '筛选', desc: '判断数值是否在某个闭区间内', code: 'WHERE price BETWEEN 20 AND 30' },
+      { kw: 'IN (...)', cat: '筛选', desc: '判断是否属于指定列表中的任意值', code: "WHERE city IN ('上海', '北京')" },
+      { kw: 'LIKE', cat: '筛选', desc: '模糊匹配文本，% 代表任意字符', code: "WHERE name LIKE '%拿铁%'" },
+      { kw: 'IS NULL', cat: '筛选', desc: '筛选空值（不能用 = NULL）', code: 'WHERE city IS NULL' },
+      { kw: 'ORDER BY', cat: '排序', desc: '按列排序（ASC 升序，DESC 降序）', code: 'ORDER BY price DESC' },
+      { kw: 'LIMIT', cat: '分页', desc: '限制最多返回多少行结果', code: 'LIMIT 5' },
+      { kw: 'COUNT / SUM / AVG', cat: '聚合', desc: '计数、求和、平均值（另有 MAX/MIN）', code: 'SELECT COUNT(*), AVG(price) FROM menu;' },
+      { kw: 'GROUP BY', cat: '分组', desc: '按指定列分组后再做汇总统计', code: 'GROUP BY category' },
+      { kw: 'HAVING', cat: '分组', desc: '对分组统计后的结果再筛选', code: 'HAVING COUNT(*) >= 3' },
+      { kw: 'INNER JOIN', cat: '多表', desc: '只保留两张表都能匹配上的记录', code: 'FROM orders o INNER JOIN menu m ON o.menu_id = m.id' },
+      { kw: 'LEFT JOIN', cat: '多表', desc: '保留左表全部记录，右表无匹配补 NULL', code: 'FROM menu m LEFT JOIN orders o ON m.id = o.menu_id' },
+      { kw: 'NOT IN (子查询)', cat: '真题', desc: '筛选“没有做过某事”的记录，避免 != 陷阱', code: "WHERE sno NOT IN (SELECT sno FROM spj, p WHERE spj.pno=p.pno AND color='红')" },
+      { kw: 'NOT EXISTS', cat: '真题', desc: '双重否定实现“选修了全部课程”', code: 'WHERE NOT EXISTS (SELECT * FROM c WHERE NOT EXISTS (...))' },
+      { kw: '> ALL (子查询)', cat: '真题', desc: '大于子查询结果里的每一个值', code: "WHERE sage > ALL (SELECT sage FROM s WHERE sdept='信息学院')" },
+      { kw: 'CREATE TABLE', cat: '真题', desc: '建表并定义主码、外码级联删除、CHECK 约束', code: 'schno CHAR(3) REFERENCES school(schno) ON DELETE CASCADE' },
+      { kw: 'GRANT ... WITH GRANT OPTION', cat: '真题', desc: '授予增删改查权限并允许转授他人', code: 'GRANT DELETE, UPDATE(city) ON s TO U1, U2 WITH GRANT OPTION;' },
+      { kw: 'CREATE TRIGGER', cat: '真题', desc: '数据增删改后自动执行联动更新', code: 'CREATE TRIGGER t AFTER UPDATE OF status ON s FOR EACH ROW ...' }
+    ];
+
+    // =========================================================
+    // 4. App State & Persistence
+    // =========================================================
+    const STORAGE_KEY = 'sql_beginner_guide_state_v1';
+    let state = {
+      currentId: 'intro',
+      doneIds: []
+    };
+
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && Array.isArray(parsed.doneIds)) {
+          state.doneIds = parsed.doneIds.filter(id => LESSONS.some(l => l.id === id));
+        }
+        if (parsed && LESSONS.some(l => l.id === parsed.currentId)) {
+          state.currentId = parsed.currentId;
+        }
+      }
+    } catch (_) {}
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function markDone(id) {
+      if (!state.doneIds.includes(id)) {
+        state.doneIds.push(id);
+        saveState();
+        renderNav();
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('已复制到剪贴板')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('已复制到剪贴板');
+      } catch (_) {
+        showToast('请手动选中复制');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================
+    // 5. Render Navigation & Lesson
+    // =========================================================
+    function renderNav() {
+      const nav = document.getElementById('navList');
+      const total = LESSONS.length;
+      const done = state.doneIds.length;
+      const pct = Math.round((done / total) * 100);
+
+      document.getElementById('progressText').textContent = `${done} / ${total}`;
+      document.getElementById('mobileProgress').textContent = `${done} / ${total}`;
+      document.getElementById('progressFill').style.width = `${pct}%`;
+
+      nav.innerHTML = `<div class="nav-section-title">学习路径</div>` + LESSONS.map(l => {
+        const isActive = l.id === state.currentId;
+        const isDone = state.doneIds.includes(l.id);
+        return `
+          <button class="nav-btn ${isActive ? 'active' : ''} ${isDone ? 'done' : ''}" type="button" data-lesson="${l.id}">
+            <span class="nav-num">${isDone ? '✓' : l.num}</span>
+            <span class="nav-title">${l.short}</span>
+            <span class="nav-check">✓</span>
+          </button>
+        `;
+      }).join('');
+
+      nav.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.currentId = btn.dataset.lesson;
+          saveState();
+          renderNav();
+          renderLesson();
+          closeMobileMenu();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+    }
+
+    function renderLesson() {
+      const idx = LESSONS.findIndex(l => l.id === state.currentId);
+      const lesson = LESSONS[idx] || LESSONS[0];
+      const isDone = state.doneIds.includes(lesson.id);
+      const prev = idx > 0 ? LESSONS[idx - 1] : null;
+      const next = idx < LESSONS.length - 1 ? LESSONS[idx + 1] : null;
+
+      const wrap = document.getElementById('contentWrap');
+      wrap.innerHTML = `
+        <div class="lesson-kicker">${lesson.kicker}</div>
+        <h1 class="lesson-title">${lesson.title}</h1>
+        <p class="lesson-lead">${lesson.lead}</p>
+
+        ${lesson.renderBody()}
+
+        <!-- Interactive Playground -->
+        <section class="playground" aria-label="SQL 在线练习器">
+          <div class="playground-head">
+            <div class="playground-title">▶ 在线试一试（实时连接「星辰咖啡馆」练习库）</div>
+            <button class="btn btn-secondary btn-sm" type="button" id="resetSqlBtn">重置示例</button>
+          </div>
+          <div class="chip-row">
+            <span class="chip-label">快捷填入：</span>
+            ${lesson.examples.map((ex, i) => `<button class="chip-btn" type="button" data-ex="${i}">${ex.label}</button>`).join('')}
+          </div>
+          <div class="editor-area">
+            <textarea class="sql-input" id="sqlInput" spellcheck="false" aria-label="SQL 编辑框">${escapeHtml(lesson.defaultSql)}</textarea>
+          </div>
+          <div class="editor-actions">
+            <span class="editor-hint">快捷键：Ctrl / Cmd + Enter 运行</span>
+            <div class="btn-row">
+              <button class="btn btn-primary btn-sm" type="button" id="runSqlBtn">运行 SQL</button>
+            </div>
+          </div>
+          <div class="result-area" id="sqlResult"></div>
+        </section>
+
+        ${lesson.challenge ? `
+          <section class="challenge-box">
+            <div class="challenge-header">
+              <span class="challenge-badge">本课闯关</span>
+              <span class="challenge-status" id="challengeStatus">${isDone ? '✓ 已通关' : ''}</span>
+            </div>
+            <p class="challenge-prompt">${lesson.challenge.prompt}</p>
+            <div class="btn-row">
+              <button class="btn btn-secondary btn-sm" type="button" id="toggleHintBtn">看提示</button>
+              <button class="btn btn-secondary btn-sm" type="button" id="fillAnswerBtn">填入参考答案</button>
+            </div>
+            <div class="hint-panel" id="hintPanel">${lesson.challenge.hint}</div>
+          </section>
+        ` : ''}
+
+        <footer class="lesson-footer">
+          <div>
+            ${prev ? `<button class="btn btn-secondary" type="button" id="prevBtn">← 上一课：${prev.short}</button>` : ''}
+          </div>
+          <div class="btn-row">
+            <button class="btn ${isDone ? 'btn-secondary' : 'btn-success'}" type="button" id="toggleDoneBtn">
+              ${isDone ? '✓ 已标记学完' : '标记本课已学完'}
+            </button>
+            ${next ? `<button class="btn btn-primary" type="button" id="nextBtn">下一课 →</button>` : ''}
+          </div>
+        </footer>
+      `;
+
+      // Bind copy buttons
+      wrap.querySelectorAll('[data-copy]').forEach(btn => {
+        btn.addEventListener('click', () => copyText(btn.dataset.copy.replace(/\\n/g, '\n')));
+      });
+
+      // Lesson 1: DB Preview tabs
+      if (lesson.id === 'intro') {
+        const previewDiv = document.getElementById('dbPreviewContent');
+        const renderPreview = (tName) => {
+          const t = DB[tName];
+          previewDiv.innerHTML = `<p style="font-size:13.5px;margin-bottom:8px;"><strong>${t.label}</strong> — ${t.desc}</p>` +
+            renderResultTable(t.columns, t.rows);
+        };
+        renderPreview('menu');
+        document.querySelectorAll('#dbPreviewTabs .tab-btn').forEach(tb => {
+          tb.addEventListener('click', () => {
+            document.querySelectorAll('#dbPreviewTabs .tab-btn').forEach(x => x.classList.remove('active'));
+            tb.classList.add('active');
+            renderPreview(tb.dataset.table);
+          });
+        });
+      }
+
+      // Lesson 4: Execution order toggle
+      if (lesson.id === 'groupby') {
+        const writeSteps = [
+          { kw: 'SELECT', desc: '想要显示的列或聚合指标' },
+          { kw: 'FROM / JOIN', desc: '从哪张（或哪几张）表取数' },
+          { kw: 'WHERE', desc: '先过滤掉不需要的原始行' },
+          { kw: 'GROUP BY', desc: '按某个字段把行分成小组' },
+          { kw: 'HAVING', desc: '再过滤掉不符合条件的小组' },
+          { kw: 'ORDER BY', desc: '对最终结果排序' },
+          { kw: 'LIMIT', desc: '截取前 N 条返回' }
+        ];
+        const runSteps = [
+          { kw: 'FROM / JOIN', desc: '先确定并拼接好要查的数据表' },
+          { kw: 'WHERE', desc: '趁数据还没分组，筛掉无关的行' },
+          { kw: 'GROUP BY', desc: '把留下的行按字段归成小组' },
+          { kw: 'HAVING', desc: '计算聚合值，筛掉不达标的小组' },
+          { kw: 'SELECT', desc: '此时才真正选出要展示的列并起别名' },
+          { kw: 'ORDER BY', desc: '排好顺序（所以这里可以用 SELECT 起的别名）' },
+          { kw: 'LIMIT', desc: '最后只拿前 N 条交给你' }
+        ];
+        const flowEl = document.getElementById('execFlow');
+        const renderFlow = (mode) => {
+          const list = mode === 'run' ? runSteps : writeSteps;
+          flowEl.innerHTML = list.map((s, i) => `
+            <div class="flow-item">
+              <span class="flow-step">${i + 1}</span>
+              <span class="flow-kw">${s.kw}</span>
+              <span style="color:var(--text-secondary);">${s.desc}</span>
+            </div>
+          `).join('');
+        };
+        renderFlow('write');
+        document.querySelectorAll('#execToggle button').forEach(b => {
+          b.addEventListener('click', () => {
+            document.querySelectorAll('#execToggle button').forEach(x => x.classList.remove('active'));
+            b.classList.add('active');
+            renderFlow(b.dataset.mode);
+          });
+        });
+      }
+
+      // Lesson 7: Cheatsheet search
+      if (lesson.id === 'lab') {
+        const grid = document.getElementById('cheatGrid');
+        const input = document.getElementById('cheatSearch');
+        const renderCheat = (q) => {
+          const kw = q.trim().toLowerCase();
+          const filtered = !kw ? CHEATSHEET : CHEATSHEET.filter(item =>
+            item.kw.toLowerCase().includes(kw) ||
+            item.cat.toLowerCase().includes(kw) ||
+            item.desc.toLowerCase().includes(kw) ||
+            item.code.toLowerCase().includes(kw)
+          );
+          if (filtered.length === 0) {
+            grid.innerHTML = `<div style="grid-column:1/-1;color:var(--text-muted);font-size:14px;">没有找到匹配「${escapeHtml(q)}」的语法条目。</div>`;
+            return;
+          }
+          grid.innerHTML = filtered.map((it, i) => `
+            <div class="cheat-item">
+              <div class="cheat-head">
+                <span class="cheat-kw">${escapeHtml(it.kw)}</span>
+                <span class="cheat-cat">${escapeHtml(it.cat)}</span>
+              </div>
+              <p class="cheat-desc">${escapeHtml(it.desc)}</p>
+              <div class="cheat-code">${escapeHtml(it.code)}</div>
+              <div style="text-align:right;">
+                <button class="btn btn-secondary btn-sm" type="button" data-cheat-copy="${i}">复制</button>
+              </div>
+            </div>
+          `).join('');
+          grid.querySelectorAll('[data-cheat-copy]').forEach(btn => {
+            btn.addEventListener('click', () => copyText(filtered[Number(btn.dataset.cheatCopy)].code));
+          });
+        };
+        renderCheat('');
+        input.addEventListener('input', () => renderCheat(input.value));
+      }
+
+      // Playground bindings
+      const sqlInput = document.getElementById('sqlInput');
+      const sqlResult = document.getElementById('sqlResult');
+
+      const executeAndRender = (checkChallenge = false) => {
+        const res = safeRunSQL(sqlInput.value);
+        if (res.kind === 'error') {
+          sqlResult.innerHTML = `<div class="result-msg error">⚠ ${escapeHtml(res.message)}</div>`;
+          return;
+        }
+        if (res.kind === 'info') {
+          sqlResult.innerHTML = `<div class="result-msg info">ℹ ${escapeHtml(res.message)}</div>`;
+          return;
+        }
+        let passBanner = '';
+        if (checkChallenge && lesson.challenge && lesson.challenge.check(res)) {
+          markDone(lesson.id);
+          const cs = document.getElementById('challengeStatus');
+          if (cs) cs.textContent = '✓ 已通关';
+          passBanner = `<div class="result-msg ok" style="margin-bottom:10px;">🎉 闯关成功！你的查询结果完全正确，已自动为你标记本课学完。</div>`;
+          showToast('🎉 闯关成功！');
+        }
+        sqlResult.innerHTML = `
+          ${passBanner}
+          <div class="result-meta">
+            <span>返回 <strong>${res.rows.length}</strong> 行 × <strong>${res.columns.length}</strong> 列</span>
+            <span>本地模拟执行</span>
+          </div>
+          ${renderResultTable(res.columns, res.rows)}
+        `;
+      };
+
+      document.getElementById('runSqlBtn').addEventListener('click', () => executeAndRender(true));
+      document.getElementById('resetSqlBtn').addEventListener('click', () => {
+        sqlInput.value = lesson.defaultSql;
+        executeAndRender(false);
+      });
+      sqlInput.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          executeAndRender(true);
+        }
+      });
+
+      wrap.querySelectorAll('[data-ex]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sqlInput.value = lesson.examples[Number(btn.dataset.ex)].sql;
+          executeAndRender(true);
+        });
+      });
+
+      // Challenge buttons
+      if (lesson.challenge) {
+        document.getElementById('toggleHintBtn').addEventListener('click', () => {
+          document.getElementById('hintPanel').classList.toggle('show');
+        });
+        document.getElementById('fillAnswerBtn').addEventListener('click', () => {
+          sqlInput.value = lesson.challenge.answerSql;
+          executeAndRender(true);
+          sqlInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+      }
+
+      // Initial preview run
+      executeAndRender(false);
+
+      // Footer nav
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const toggleDoneBtn = document.getElementById('toggleDoneBtn');
+
+      if (prevBtn && prev) {
+        prevBtn.addEventListener('click', () => {
+          state.currentId = prev.id;
+          saveState();
+          renderNav();
+          renderLesson();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+      if (nextBtn && next) {
+        nextBtn.addEventListener('click', () => {
+          markDone(lesson.id);
+          state.currentId = next.id;
+          saveState();
+          renderNav();
+          renderLesson();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+      toggleDoneBtn.addEventListener('click', () => {
+        if (state.doneIds.includes(lesson.id)) {
+          state.doneIds = state.doneIds.filter(id => id !== lesson.id);
+        } else {
+          state.doneIds.push(lesson.id);
+          showToast('已标记为学完');
+        }
+        saveState();
+        renderNav();
+        renderLesson();
+      });
+    }
+
+    // Mobile sidebar toggle
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+    function openMobileMenu() {
+      sidebar.classList.add('open');
+      overlay.classList.add('show');
+    }
+    function closeMobileMenu() {
+      sidebar.classList.remove('open');
+      overlay.classList.remove('show');
+    }
+    document.getElementById('menuToggle').addEventListener('click', openMobileMenu);
+    overlay.addEventListener('click', closeMobileMenu);
+
+    // Boot
+    renderNav();
+    renderLesson();
+  </script>
+</body>
+</html>
